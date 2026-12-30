@@ -1,0 +1,96 @@
+{
+  "title": "磷酸铁锂 vs 三元锂",
+  "subtitle": "两种动力电池，到底怎么选？",
+  "keywords": "磷酸铁锂, 三元锂, 动力电池, 循环寿命",
+  "opening": "买电动车，销售总会提到磷酸铁锂和三元锂。只差几个字，差别在哪？",
+  "sides": [
+    {
+      "name": "磷酸铁锂",
+      "en": "LFP",
+      "def": "正极用磷酸铁锂材料的锂电池：结构稳定、成本低、循环寿命长，能量密度相对偏低。",
+      "tags": "成本低,寿命长,更安全",
+      "accent": "cyan",
+      "narration": "先看磷酸铁锂，缩写 LFP：结构稳定、成本低、循环寿命长。"
+    },
+    {
+      "name": "三元锂",
+      "en": "NCM / NCA",
+      "def": "正极含镍、钴、锰（或铝）的锂电池：能量密度高、低温表现好，但成本更高。",
+      "tags": "能量密度高,耐低温,成本高",
+      "accent": "orange",
+      "narration": "再看三元锂：能量密度更高，低温掉电更少，但成本也更高。"
+    }
+  ],
+  "compare": {
+    "leftTitle": "磷酸铁锂 LFP",
+    "leftPoints": "成本更低,寿命更长,热稳定性好",
+    "leftColor": "cyan",
+    "rightTitle": "三元锂 NCM",
+    "rightPoints": "能量密度高,低温表现好,成本更高",
+    "rightColor": "orange",
+    "narration": "放在一起比：磷酸铁锂胜在便宜、耐用、安全；三元锂胜在跑得远、抗冻。"
+  },
+  "chart": {
+    "_source": "示意数据 · 0–10 分为教学示意，非实测值 ｜ 2026-12",
+    "title": {
+      "text": "磷酸铁锂 vs 三元锂：五个维度示意评分",
+      "subtext": "0–10 分，越高越好（教学示意）",
+      "left": 16,
+      "top": 4,
+      "textStyle": { "fontSize": 30, "fontWeight": 700 },
+      "subtextStyle": { "fontSize": 20 }
+    },
+    "legend": {
+      "bottom": 2,
+      "left": "center",
+      "itemWidth": 22,
+      "itemHeight": 14,
+      "itemGap": 28,
+      "textStyle": { "fontSize": 22 }
+    },
+    "grid": { "left": 56, "right": 30, "top": 124, "bottom": 96 },
+    "xAxis": {
+      "type": "category",
+      "data": ["成本", "能量密度", "低温表现", "循环寿命", "安全性"],
+      "axisLabel": { "fontSize": 24 }
+    },
+    "yAxis": {
+      "type": "value",
+      "max": 10,
+      "splitNumber": 5,
+      "axisLabel": { "fontSize": 20 }
+    },
+    "series": [
+      {
+        "name": "磷酸铁锂 LFP",
+        "type": "bar",
+        "barWidth": "28%",
+        "itemStyle": { "borderRadius": [8, 8, 0, 0] },
+        "label": { "show": true, "position": "top", "fontSize": 20 },
+        "data": [9, 6, 5, 10, 9]
+      },
+      {
+        "name": "三元锂 NCM",
+        "type": "bar",
+        "barWidth": "28%",
+        "itemStyle": { "borderRadius": [8, 8, 0, 0] },
+        "label": { "show": true, "position": "top", "fontSize": 20 },
+        "data": [5, 9, 8, 5, 7]
+      }
+    ]
+  },
+  "chartNarration": "把五个维度打成示意分，两种电池各有所长，没有谁全面胜出。",
+  "highlight": {
+    "value": 2,
+    "unit": "倍",
+    "label": "循环寿命差距 · 示意数据",
+    "accent": "cyan",
+    "narration": "循环寿命一项，磷酸铁锂大约是三元锂的两倍。"
+  },
+  "verdict": {
+    "items": "日常通勤,看重安全与寿命,严寒常跑长途",
+    "icons": "car,shield,bolt",
+    "accent": "green",
+    "narration": "一句话：日常通勤、看重安全和寿命，选磷酸铁锂；北方严寒、常跑长途，再考虑三元锂。"
+  }
+}

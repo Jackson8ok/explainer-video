@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "explainer-template/compare-lesson/data.schema.json",
+  "title": "知识解释视频 · 对比课模板 data.json schema",
+  "description": "一期对比课 = 一份 data.json（A vs B）。script.template.md 里的 {{data.xxx}} 占位符对应这里的字段；嵌套对象用点路径取（如 {{data.compare.leftTitle}}、{{data.chart}}）。列表类显示字段（tags / leftPoints / rightPoints / items / icons）一律写「逗号或顿号分隔的字符串」，不要写数组——DSL 的数组参数按分隔符切。",
+  "type": "object",
+  "required": ["title", "keywords", "opening", "sides", "compare", "chart", "chartNarration", "highlight", "verdict"],
+  "properties": {
+    "title": { "type": "string", "description": "片名 / 片头大标题（写入 meta.title、TitleCard、片尾题卡 endTitle）" },
+    "subtitle": { "type": "string", "description": "副标题一句话（TitleCard sub）" },
+    "keywords": { "type": "string", "description": "字幕长期高亮的关键词，逗号分隔（注意是字符串，不是数组）" },
+    "opening": { "type": "string", "description": "开场口播（一段话，抛出本期问题）" },
+    "sides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "description": "「选手」列表：each 循环按它逐项展开名词卡场景（建议 2 位 = A vs B；增删条目自动增删 side1…sideN 场景）",
+      "items": {
+        "type": "object",
+        "required": ["name", "def", "narration"],
+        "properties": {
+          "name": { "type": "string", "description": "选手名（DefinitionCard 术语 term / 章节条 label）" },
+          "en": { "type": "string", "description": "英文名或缩写（DefinitionCard 的 en 小字）" },
+          "def": { "type": "string", "description": "一句话定义（DefinitionCard 正文，建议 25–40 字）" },
+          "tags": { "type": "string", "description": "关键词胶囊，逗号/顿号分隔（注意是字符串）" },
+          "accent": { "type": "string", "description": "强调色 token：orange(默认) / cyan / violet / green / red" },
+          "narration": { "type": "string", "description": "该选手的口播稿" }
+        }
+      }
+    },
+    "compare": {
+      "type": "object",
+      "description": "正面对比卡（CompareCard）：左右两张卡，各 3 个要点",
+      "required": ["leftTitle", "leftPoints", "rightTitle", "rightPoints", "narration"],
+      "properties": {
+        "leftTitle": { "type": "string", "description": "左卡标题" },
+        "leftPoints": { "type": "string", "description": "左卡要点，逗号/顿号分隔（注意是字符串）" },
+        "leftColor": { "type": "string", "description": "左卡强调色 token（cyan / orange / violet / green / red）" },
+        "rightTitle": { "type": "string", "description": "右卡标题" },
+        "rightPoints": { "type": "string", "description": "右卡要点，逗号/顿号分隔（注意是字符串）" },
+        "rightColor": { "type": "string", "description": "右卡强调色 token" },
+        "narration": { "type": "string", "description": "对比场口播" }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "description": "标准 ECharts option（JSON 可序列化，可带 title / legend / xAxis / yAxis / series）。不要写死颜色：标题/副标题/图例/坐标轴/调色板由 ChartECharts 按风格包 token 兜底（v5.3+），换 style 自动换肤。特殊字段 _source：数据来源/口径/日期，编译时自动变成图表右下角脚注并从 option 移除。",
+      "required": ["series"],
+      "properties": {
+        "_source": { "type": "string", "description": "图表脚注，如：来源：… ｜ 口径：… ｜ 示意数据" },
+        "legend": { "type": "object", "description": "ECharts legend；多系列对比建议放底部居中（bottom: 2, left: center），窄版（9:16 / 1:1）也不和标题打架" },
+        "series": { "type": "array", "description": "ECharts series；bar/line 会按场景进度逐根/逐点画出（对比课建议 2 个 bar 系列 = 两位选手）" }
+      }
+    },
+    "chartNarration": { "type": "string", "description": "图表场口播" },
+    "highlight": {
+      "type": "object",
+      "description": "关键数字场（NumberHit）：一个数字 + 单位 + 小字标签，砸屏出现",
+      "required": ["value", "narration"],
+      "properties": {
+        "value": { "type": "number", "description": "关键数字" },
+        "unit": { "type": "string", "description": "单位（如 倍 / % / 小时）" },
+        "label": { "type": "string", "description": "数字上方的小字说明（含口径，如「循环寿命差距 · 示意数据」）" },
+        "accent": { "type": "string", "description": "强调色 token" },
+        "narration": { "type": "string", "description": "关键数字场口播（一两句，短促）" }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "description": "怎么选（IconRow）：2–4 个图标要点",
+      "required": ["items", "narration"],
+      "properties": {
+        "items": { "type": "string", "description": "要点文字，逗号/顿号分隔（注意是字符串；建议每条 ≤ 8 字）" },
+        "icons": { "type": "string", "description": "图标名，逗号分隔，与 items 一一对应。可用：bank / trend / shield / lock / bolt / doc / coins / alert / globe / check / car / chip" },
+        "accent": { "type": "string", "description": "强调色 token" },
+        "narration": { "type": "string", "description": "收尾口播（给出怎么选的结论）" }
+      }
+    }
+  }
+}

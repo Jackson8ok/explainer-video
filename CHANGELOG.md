@@ -1,0 +1,84 @@
+# Changelog
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号沿用项目内的 v 代际（SemVer：`MAJOR.MINOR.PATCH`）。
+
+## [5.4.0] - 2026-12-30
+
+### Added
+- **第二栏目模板 `templates/compare-lesson/`（对比课：A vs B 怎么选）**：7 场固定结构（open → `%% each side in data.sides` → vs → chart → key → verdict → `series.endCard` 片尾）+ `data.json` / `data.schema.json` / `vars.json`（`column / episode / tag / style / short`）/ `assets-checklist.md` / `README.md`。
+- **动效音效**：模板 12 条 `%% sfx` + `series.endSfx`（片尾题卡入场音）；`compile.mjs` 的 `parseSeries` / `makeEndCard` 支持 `series.endSfx`。
+- **CC0 实录音效库** `public/audio/sfx/lib/*.ogg` 12 件（Barty-Bart/motion-graphics，CC0 1.0；逐件登记 `public/ASSETS.md` §1.1）；`cmp-demo` / 模板 14 个音位改用 `lib/`。
+- **短版实渲验证**：`cmp_demo.short.json`（`--variants --short 20`，19.192s / 576 帧）三比例草稿 + 去 sfx 基线差分验证（5/5 sfx 命中、三画幅音轨逐样本一致、旁白包络相关 0.9970）。
+- **开源仓库整理**：LICENSE（MIT）、NOTICE.md、CONTRIBUTING.md、CODE_OF_CONDUCT.md（Contributor Covenant 2.1）、SECURITY.md、CHANGELOG.md、`docs/`（DSL / CLI / TEMPLATES / AUDIO / ARCHITECTURE / VERIFICATION / ROADMAP + `docs/assets/` 预览图）、`.github/`（issue 模板、PR 模板、CI）、`.gitattributes` / `.editorconfig`。
+
+### Changed
+- `ChartECharts.tsx` 的 `themeOption()` 补 `title` / `legend` 文字色 token 兜底（`mergeTitle` / `mergeLegend`），浅色风格包上不写颜色的 `data.json` 图表也能跟主题走。
+- 示例 `script/cmp-demo/` 与 `templates/compare-lesson/` 同步换 `lib/` 音效；`data.json` 的 `grid.bottom` 46 → 96（图例独占底行，不压 x 轴标签）。
+- 样张脚本（style-swatch / swatch-series / tpl-demo / templates/data-lesson）补 `%% sfx`（脚本层；对应旧成片未重渲）。
+
+## [5.3.0] - 2026-12-25
+
+### Added
+- **风格包** `styles/<id>/style.json`：front matter `style: <id>` 整包切换（`default` 深空科技 / `flat-vector` 扁平矢量 / `hand-drawn` 手绘纸感 / 示例 `learned-flat`）；`src/theme.tsx` 的 `ThemeProvider` / `useTheme()`，45 处组件硬编码 hex 收口为 token；`ChartECharts.themeOption()` 注入色板。
+- **离线拉片学风格** `scripts/style_learn.py`：参考视频 → 抽帧统计 → `styles/<id>/style.json` 草案 + `report.md`（numpy + opencv，无 key）。
+- `script/style-swatch.md` 样张三包对比。
+
+### Changed
+- v3-showcase 回归 `scenes` 逐字节不变，`meta` 只多 `style: "default"`，storyboard md5 → `94c92ca6…`；`src/**` 哈希变 → 旧段缓存失效（预期）。
+
+## [5.2.0] - 2026-12-25
+
+### Added
+- **一稿多版**：front matter `series: {...}`（片头标 / 角标 / 章节条 / 进度条 / 片尾题卡，`SeriesOverlay` 全走 token）+ `short: N` / `--short N` / `--variants`（贪心选场、切片旁白、词时间戳重排）。
+- 第三个 Composition **`ExplainerVideo1x1`（1080×1080）**；`layout.tsx` 加 `square`，`narrow = portrait || square`（k=0.66）。
+- 样张 `script/swatch-series.md`；04 期 `script/why-safety.md`（6 场 + `series:` + 片尾题卡，edge 版成片 56.81s / 1705 帧，SAPI 兜底版 54.11s 留档）。
+
+### Fixed
+- 短版 `series.intro=0` 时 `SeriesOverlay` 片头标退场区间非递增导致 Remotion 抛错（`intro ≤ 0.45` 不显示）。
+- 短版非连续切片的词时间戳 `endMs` 兜底未平移。
+
+## [5.1.0] - 2026-12-24
+
+### Added
+- **模板层**：front matter `vars:` / `data:`、`{{占位符}}`（`{{data.xxx}}` 点路径）、`%% each item in data.xxx … %% end` 循环、`option._source` → 图表右下角 `source` 脚注。
+- **`templates/data-lesson/` 数据课模板**三件套 + `vars.json` + README；示例实渲 03 期《ASIL 的四个等级》（`script/tpl-demo/`，42.86s / 1284 帧）。
+
+## [4.3.0] - 2026-12-23
+
+### Added
+- `scripts/normalize_clip.py`：视频素材 → 渲染友好标准件（h264 / yuv420p / 30fps CFR / 1s GOP / 无音轨 / faststart）+ `--check` 体检。
+- `public/ASSETS.md` 素材授权清单（来源 / 授权 / 是否占位）。
+- `scripts/tts.py` 统一配音入口（`--engine edge|sapi` 透传；azure / volc / cosyvoice 预留）。
+- `Host` 支持视频源（`OffthreadVideo`）。
+
+## [4.1.0] - 2026-12-23
+
+### Added
+- `scripts/make_audio_edge.py`（edge-tts 神经语音 + WordBoundary 词级时间戳 + `--polish` 人声美化链）；02 期样例换神经音色重配重渲（43.17s → 36.83s / 1105 帧）。
+- 首次 1080p 正片增量渲染实测 + 「改 1 场 → 只重渲 2 段」验证。
+
+## [4.0.0] - 2026-12-23
+
+### Added
+- 工程化：编译期静态检查 `--check`、切点建议 `--suggest-cuts`、自动回填 `--auto-cuts`。
+- `scripts/auto_compile.mjs`（LLM 写 DSL 闭环；`--selftest` / `--mock` 离线验证）。
+- `scripts/loudnorm.py`（EBU R128 两遍 → −14 LUFS / −1 dBTP）。
+- `scripts/render.mjs`（bundle → 草稿 / 正片 → 场景级增量缓存 → 拼接 → loudnorm）。
+- `prompts/compile.md` system prompt。
+
+## [3.0.0] - 2026-12-23
+
+### Added
+- 5 个「强调 / 现场感」组件：`KeywordStamp`、`NumberHit`、`Magnifier`、`WebShot`、`BRoll`。
+- BGM 自动闪避（ducking，按 `words.json` 人声区间）；样例 `script/v3-showcase.md`。
+
+## [2.0.0] - 2026-12-22
+
+### Added
+- DSL v2：`on=词` 自动卡点、`%% cam` 镜头关键帧、`%% punch`、`%% enter` 转场、`%% sfx`、卡拉 OK 字幕 + 关键词高亮、`Host` 主持人全屏 → 小窗、`Callout` / `Spotlight` 标注；13 类组件；`compile.mjs`。
+- 样例 `script/sample.md`、`script/auto-safety.md`。
+
+## [1.0.0] - 2026-12-22
+
+### Added
+- 初版：文字卡 + 图表 + 字幕 的 Remotion 渲染（`script/sample_v1.md` 留作对比）。

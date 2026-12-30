@@ -1,0 +1,589 @@
+{
+  "meta": {
+    "title": "ASIL 是怎么评出来的",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "narration": "audio/narration.wav",
+    "bgm": "audio/bgm.wav",
+    "bgmVolume": 0.16,
+    "words": "audio/words.json",
+    "keywords": [
+      "ASIL",
+      "HARA",
+      "严重度",
+      "暴露概率",
+      "可控性",
+      "冗余"
+    ],
+    "style": "default"
+  },
+  "style": {
+    "id": "default",
+    "name": "深空科技",
+    "nameEn": "Midnight Tech",
+    "description": "深蓝渐变底 + 暖橙强调色 + 玻璃卡片与柔光 —— 栏目当前默认风格（财经 / 科技解说气质）",
+    "source": "本项目原创（v1–v5 既有视觉）",
+    "color": {
+      "bg0": "#0a1220",
+      "bg1": "#0e1a2b",
+      "bg2": "#141024",
+      "ink": "#f2f7fa",
+      "body": "rgba(255,255,255,0.9)",
+      "sub": "#9fb3c8",
+      "mute": "#64778c",
+      "accent": "#ff9f45",
+      "cyan": "#5bc8d6",
+      "violet": "#8f83ff",
+      "up": "#4ade80",
+      "down": "#f87171",
+      "card": "rgba(255,255,255,0.055)",
+      "cardLine": "rgba(255,255,255,0.14)",
+      "onAccent": "#0a1220",
+      "onMedia": "#ffffff",
+      "scrim": "#05080e",
+      "dim": "#02050b",
+      "surface": "#0b1526",
+      "surface2": "#0f1b2e",
+      "vignette": "#03060c",
+      "flash": "#ffffff",
+      "shadow": "#000000"
+    },
+    "radius": {
+      "sm": 10,
+      "md": 18,
+      "lg": 28,
+      "pill": 999
+    },
+    "cardBorderWidth": 1,
+    "fontFamily": "\"Noto Sans SC\",\"Source Han Sans SC\",\"Microsoft YaHei\",\"PingFang SC\",system-ui,sans-serif",
+    "mono": "\"JetBrains Mono\",\"Cascadia Code\",Consolas,monospace",
+    "shadow": {
+      "card": "0 30px 80px rgba(0,0,0,0.45)",
+      "text": "0 10px 50px rgba(0,0,0,0.45)",
+      "soft": "0 12px 30px rgba(0,0,0,0.5)",
+      "caption": "0 12px 40px rgba(0,0,0,0.35)",
+      "label": "0 3px 18px rgba(0,0,0,0.7)",
+      "chip": "0 2px 8px rgba(0,0,0,0.6)",
+      "strong": "0 36px 80px rgba(0,0,0,0.55)"
+    },
+    "effect": {
+      "glow": 1,
+      "vignette": 0.34
+    },
+    "background": {
+      "kind": "aurora",
+      "grid": {
+        "color": "#ffffff",
+        "alpha": 0.028,
+        "size": 76
+      },
+      "dots": null
+    },
+    "caption": {
+      "bg": "rgba(5,8,14,0.64)",
+      "border": "1px solid rgba(255,255,255,0.08)",
+      "shadow": "0 12px 40px rgba(0,0,0,0.35)",
+      "radius": 18,
+      "color": "#f2f7fa",
+      "highlight": "#ff9f45",
+      "dim": 0.36,
+      "padX": 34,
+      "padY": 14,
+      "fontFamily": "\"Noto Sans SC\",\"Source Han Sans SC\",\"Microsoft YaHei\",\"PingFang SC\",system-ui,sans-serif",
+      "fontWeight": 700
+    },
+    "chart": {
+      "palette": [
+        "#ff9f45",
+        "#5bc8d6",
+        "#8f83ff",
+        "#4ade80",
+        "#f87171"
+      ],
+      "text": "#9fb3c8",
+      "grid": "rgba(255,255,255,0.08)",
+      "gridStrong": "rgba(255,255,255,0.22)",
+      "tick": "rgba(255,255,255,0.42)",
+      "axisLabel": "rgba(255,255,255,0.45)",
+      "value": "rgba(255,255,255,0.85)",
+      "footnote": "rgba(219,231,243,0.72)",
+      "pointFill": "#0a1220",
+      "areaAlpha": 0.34
+    },
+    "window": {
+      "bg": "#0f1b2e",
+      "barBg": "rgba(255,255,255,0.06)",
+      "barLine": "rgba(255,255,255,0.08)",
+      "urlBg": "rgba(0,0,0,0.28)",
+      "urlLine": "rgba(255,255,255,0.08)",
+      "contentBg": "#0b1526",
+      "footBg": "rgba(255,255,255,0.03)",
+      "footLine": "rgba(255,255,255,0.07)",
+      "dots": [
+        "#ff5f57",
+        "#febc2e",
+        "#28c840"
+      ]
+    },
+    "photo": {
+      "frameA": "#f7f3e8",
+      "frameB": "#ece6d6",
+      "tape": "rgba(255,214,140,0.52)",
+      "ink": "#1c2430",
+      "mute": "#6b7280",
+      "bg": "#0b1322"
+    },
+    "transition": {
+      "default": "cut",
+      "dur": 0.55
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "label": "开场：ASIL 等级怎么评？引出 HARA",
+      "start": 0.15,
+      "dur": 9.061,
+      "layout": "center",
+      "narration": "上期说到,ASIL 分 A 到 D 四级。那这个等级到底怎么评出来?靠的是一套叫 HARA 的方法。",
+      "elements": [
+        {
+          "type": "Host",
+          "in": 0,
+          "props": {
+            "mode": "full",
+            "to": "pip",
+            "at": 2.35,
+            "pos": "br",
+            "src": "host/host_full.jpg",
+            "pipSrc": "host/host_pip.jpg"
+          }
+        },
+        {
+          "type": "TitleCard",
+          "in": 0.25,
+          "props": {
+            "title": "ASIL 是怎么评出来的",
+            "sub": "HARA 三问 · 功能安全基础课 02",
+            "tag": "汽车功能安全 · 02",
+            "accent": "orange",
+            "align": "left",
+            "size": 0.8
+          },
+          "out": 2.3
+        },
+        {
+          "type": "BRoll",
+          "in": 2.35,
+          "props": {
+            "src": "clips/broll-road.mp4",
+            "kenburns": "in",
+            "dim": 0.72,
+            "caption": "行驶场景 · 示例空镜"
+          }
+        },
+        {
+          "type": "KeywordStamp",
+          "in": 7.581,
+          "props": {
+            "text": "HARA",
+            "sub": "危害分析与风险评估",
+            "accent": "orange",
+            "x": 0.5,
+            "y": 0.44
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "at": 2.35,
+          "file": "audio/sfx/whoosh.wav",
+          "volume": 0.42
+        },
+        {
+          "at": 7.58,
+          "file": "audio/sfx/hit.wav",
+          "volume": 0.42
+        }
+      ],
+      "camera": [
+        {
+          "t": 0,
+          "s": 1.02,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 2.3,
+          "s": 1.03,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 4.4,
+          "s": 1.07,
+          "x": -16,
+          "y": -6
+        },
+        {
+          "t": 6.4,
+          "s": 1.05,
+          "x": -8,
+          "y": -4
+        },
+        {
+          "t": 8.9,
+          "s": 1.12,
+          "x": -36,
+          "y": -14
+        }
+      ],
+      "punches": [],
+      "transition": {
+        "type": "cut",
+        "dur": 0.55
+      }
+    },
+    {
+      "id": "s2",
+      "label": "三问：严重度 · 暴露概率 · 可控性",
+      "start": 9.211,
+      "dur": 10.264,
+      "layout": "center",
+      "narration": "它只问三个问题:后果有多严重,叫严重度;场景出现得有多频繁,叫暴露概率;驾驶员能不能救回来,叫可控性。",
+      "elements": [
+        {
+          "type": "Image",
+          "in": 0.12,
+          "props": {
+            "src": "images/auto-ecu.jpg",
+            "fit": "full",
+            "kenburns": "in",
+            "dim": 0.68,
+            "caption": "整车电子电气架构 · 场景示意"
+          }
+        },
+        {
+          "type": "Host",
+          "in": 0.2,
+          "props": {
+            "mode": "pip",
+            "pos": "br",
+            "src": "host/host_pip.jpg"
+          }
+        },
+        {
+          "type": "NumberHit",
+          "in": 0.435,
+          "props": {
+            "value": 3,
+            "label": "个问题 · 定出 ASIL 等级",
+            "accent": "cyan",
+            "size": 1,
+            "x": 0.5,
+            "y": 0.42
+          },
+          "out": 2.85
+        },
+        {
+          "type": "KeywordStamp",
+          "in": 2.971,
+          "props": {
+            "text": "严重度",
+            "x": 0.24,
+            "y": 0.34,
+            "size": 0.72,
+            "accent": "cyan",
+            "rotate": -3
+          }
+        },
+        {
+          "type": "KeywordStamp",
+          "in": 6.096,
+          "props": {
+            "text": "暴露概率",
+            "x": 0.74,
+            "y": 0.48,
+            "size": 0.72,
+            "accent": "violet",
+            "rotate": 2
+          }
+        },
+        {
+          "type": "KeywordStamp",
+          "in": 9.015,
+          "props": {
+            "text": "可控性",
+            "x": 0.3,
+            "y": 0.62,
+            "size": 0.72,
+            "accent": "orange",
+            "rotate": -2
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.45,
+          "file": "audio/sfx/hit.wav",
+          "volume": 0.38
+        },
+        {
+          "at": 2.97,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.42
+        },
+        {
+          "at": 6.1,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.42
+        },
+        {
+          "at": 9.02,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.42
+        }
+      ],
+      "camera": [
+        {
+          "t": 0,
+          "s": 1.02,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 2.9,
+          "s": 1.05,
+          "x": -12,
+          "y": -5
+        },
+        {
+          "t": 4.6,
+          "s": 1.03,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 7.4,
+          "s": 1.07,
+          "x": -20,
+          "y": -8
+        },
+        {
+          "t": 9.9,
+          "s": 1.05,
+          "x": -8,
+          "y": 0
+        }
+      ],
+      "punches": [],
+      "transition": {
+        "type": "zoom-through",
+        "dur": 0.55
+      }
+    },
+    {
+      "id": "s3",
+      "label": "查表：三维打分 → ASIL 等级",
+      "start": 19.475,
+      "dur": 9.839,
+      "layout": "center",
+      "narration": "三个维度各自打分,再查一张表,就能定出 ASIL 等级。分数越高,要求越严,D 级一点都不能含糊。",
+      "elements": [
+        {
+          "type": "Image",
+          "in": 0.1,
+          "props": {
+            "src": "images/auto-proving.jpg",
+            "fit": "full",
+            "kenburns": "in",
+            "dim": 0.76,
+            "caption": "高附着力试验场 · 场景示意"
+          }
+        },
+        {
+          "type": "Host",
+          "in": 0.2,
+          "props": {
+            "mode": "pip",
+            "pos": "br",
+            "src": "host/host_pip.jpg"
+          }
+        },
+        {
+          "type": "WebShot",
+          "in": 1.824,
+          "props": {
+            "src": "images/hara-table.jpg",
+            "url": "standards.example.org/iso-26262/hara-table",
+            "caption": "HARA 评分表 · 示例（可控性 C3）",
+            "source": "示例表",
+            "width": 1100,
+            "hl": "0.759,0.30,0.197,0.21",
+            "accent": "orange"
+          }
+        },
+        {
+          "type": "Magnifier",
+          "in": 7.736,
+          "props": {
+            "src": "images/hara-table.jpg",
+            "fx": 0.855,
+            "fy": 0.401,
+            "ar": 1.6,
+            "x": 0.75,
+            "y": 0.43,
+            "r": 0.1,
+            "zoom": 1.6,
+            "label": "ASIL D",
+            "accent": "orange"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.1,
+          "file": "audio/sfx/whoosh.wav",
+          "volume": 0.35
+        },
+        {
+          "at": 1.82,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.45
+        },
+        {
+          "at": 7.73,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.42
+        }
+      ],
+      "camera": [
+        {
+          "t": 0,
+          "s": 1.03,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 2.9,
+          "s": 1.04,
+          "x": -8,
+          "y": -4
+        },
+        {
+          "t": 5.6,
+          "s": 1.06,
+          "x": -14,
+          "y": -6
+        },
+        {
+          "t": 8.9,
+          "s": 1,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "punches": [
+        {
+          "at": 8.75,
+          "s": 1.045
+        }
+      ],
+      "transition": {
+        "type": "wipe",
+        "dur": 0.6
+      }
+    },
+    {
+      "id": "s4",
+      "label": "收尾：等级越高，要求越狠",
+      "start": 29.314,
+      "dur": 7.512,
+      "layout": "center",
+      "narration": "一句话:等级越高,冗余和验证就得越狠;守住这条底线,才叫功能安全。",
+      "elements": [
+        {
+          "type": "Image",
+          "in": 0.05,
+          "props": {
+            "src": "images/auto-fog.jpg",
+            "fit": "full",
+            "kenburns": "out",
+            "dim": 0.6
+          }
+        },
+        {
+          "type": "Host",
+          "in": 0.2,
+          "props": {
+            "mode": "pip",
+            "pos": "bl",
+            "src": "host/host_pip.jpg"
+          }
+        },
+        {
+          "type": "TitleCard",
+          "in": 0.823,
+          "props": {
+            "title": "等级越高，要求越狠",
+            "sub": "汽车功能安全 · 下期见",
+            "accent": "orange",
+            "size": 0.9
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.05,
+          "file": "audio/sfx/hit.wav",
+          "volume": 0.45
+        },
+        {
+          "at": 3.9,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.4
+        },
+        {
+          "at": 5.88,
+          "file": "audio/sfx/pop.wav",
+          "volume": 0.3
+        }
+      ],
+      "camera": [
+        {
+          "t": 0,
+          "s": 1.05,
+          "x": 0,
+          "y": 4
+        },
+        {
+          "t": 3.4,
+          "s": 1.01,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "t": 6.9,
+          "s": 1,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "punches": [
+        {
+          "at": 3.9,
+          "s": 1.06
+        },
+        {
+          "at": 5.88,
+          "s": 1.04
+        }
+      ],
+      "transition": {
+        "type": "flash",
+        "dur": 0.45
+      }
+    }
+  ]
+}

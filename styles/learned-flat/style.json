@@ -1,0 +1,113 @@
+{
+  "id": "learned-flat",
+  "name": "扁平矢量·学习版",
+  "nameEn": "Flat Vector (learned)",
+  "description": "由 style_learn.py 从扁平矢量样张（swatch_flat-vector_16x9_draft.mp4）离线拉片自动学出，再做一轮多模态目检精修（补 2px 描边、6px 硬投影、圆角、caption 硬投影、wipe 0.35s 转场、色板顺序）—— v5.3 Step ② 自检闭环示例，详见同目录 report.md 的「精修记录」",
+  "source": "style_learn.py 离线学习 + 会话内多模态目检精修（2026-12-25）：swatch_flat-vector_16x9_draft.mp4",
+  "color": {
+    "bg0": "#f4ecdd",
+    "bg1": "#f1e9d8",
+    "bg2": "#efe6d1",
+    "ink": "#191719",
+    "body": "#333030",
+    "sub": "#5e5a56",
+    "mute": "#928d84",
+    "accent": "#f95f69",
+    "cyan": "#3cc8b8",
+    "violet": "#7361e2",
+    "up": "#3f9e63",
+    "down": "#f95f69",
+    "card": "#ffffff",
+    "cardLine": "#191719",
+    "onAccent": "#ffffff",
+    "onMedia": "#ffffff",
+    "scrim": "#191719",
+    "dim": "#191719",
+    "surface": "#f8f4ea",
+    "surface2": "#ffffff",
+    "vignette": "#191719",
+    "flash": "#ffffff",
+    "shadow": "#191719"
+  },
+  "radius": { "sm": 6, "md": 10, "lg": 16, "pill": 999 },
+  "cardBorderWidth": 2,
+  "effect": {
+    "glow": 0.0,
+    "vignette": 0.0
+  },
+  "background": {
+    "kind": "plain",
+    "grid": null,
+    "dots": {
+      "color": "#191719",
+      "alpha": 0.1,
+      "size": 43,
+      "dot": 1.8
+    }
+  },
+  "caption": {
+    "bg": "#1b1f30",
+    "border": "2px solid #191719",
+    "shadow": "4px 4px 0 rgba(25,23,25,0.9)",
+    "radius": 12,
+    "color": "#ffffff",
+    "highlight": "#f1d135",
+    "dim": 0.4,
+    "padX": 30,
+    "padY": 12,
+    "fontFamily": "\"Noto Sans SC\",\"Source Han Sans SC\",\"Microsoft YaHei\",\"PingFang SC\",system-ui,sans-serif",
+    "fontWeight": 700
+  },
+  "chart": {
+    "palette": [
+      "#f95f69",
+      "#3cc8b8",
+      "#fccb3c",
+      "#7361e2",
+      "#3b85fc",
+      "#3f9e63"
+    ],
+    "text": "#5e5a56",
+    "grid": "rgba(25,23,25,0.16)",
+    "gridStrong": "rgba(25,23,25,0.45)",
+    "tick": "rgba(25,23,25,0.58)",
+    "axisLabel": "rgba(25,23,25,0.68)",
+    "value": "#191719",
+    "footnote": "rgba(25,23,25,0.62)",
+    "pointFill": "#f4ecdd",
+    "areaAlpha": 0.22
+  },
+  "shadow": {
+    "card": "6px 6px 0 #191719",
+    "text": "none",
+    "soft": "none",
+    "caption": "4px 4px 0 rgba(25,23,25,0.9)",
+    "label": "none",
+    "chip": "none",
+    "strong": "8px 8px 0 #191719"
+  },
+  "window": {
+    "bg": "#ffffff",
+    "barBg": "#f1e9d8",
+    "barLine": "#191719",
+    "urlBg": "#ffffff",
+    "urlLine": "#191719",
+    "contentBg": "#f8f4ea",
+    "footBg": "#ffffff",
+    "footLine": "#191719",
+    "dots": [
+      "#f95f69",
+      "#fccb3c",
+      "#3f9e63"
+    ]
+  },
+  "photo": {
+    "frameA": "#ffffff",
+    "frameB": "#efe6d1",
+    "tape": "#fccb3c",
+    "ink": "#191719",
+    "mute": "#928d84",
+    "bg": "#efe6d1"
+  },
+  "transition": { "default": "wipe", "dur": 0.35 }
+}

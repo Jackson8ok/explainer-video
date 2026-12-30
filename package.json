@@ -1,0 +1,35 @@
+{
+  "name": "explainer-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "文本驱动的知识解释视频流水线 — Remotion + ECharts + ffmpeg",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs --comp ExplainerVideo16x9 --out out/video_16x9.mp4 --incremental",
+    "render:9x16": "node scripts/render.mjs --comp ExplainerVideo9x16 --out out/video_9x16.mp4 --incremental",
+    "draft": "node scripts/render.mjs --comp ExplainerVideo16x9 --out out/draft_16x9.mp4 --draft --incremental",
+    "still": "remotion still src/index.ts ExplainerVideo16x9 out/frame.png",
+    "compile": "node scripts/compile.mjs",
+    "check": "node scripts/compile.mjs --check",
+    "cuts": "node scripts/compile.mjs --auto-cuts",
+    "auto": "node scripts/auto_compile.mjs",
+    "loudnorm": "python scripts/loudnorm.py",
+    "audio": "python scripts/make_sample.py",
+    "audio:edge": "python scripts/make_audio_edge.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/transitions": "^4.0.550",
+    "echarts": "^6.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

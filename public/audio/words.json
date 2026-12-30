@@ -1,0 +1,487 @@
+[
+ {
+  "text": "上期",
+  "startMs": 150,
+  "endMs": 521
+ },
+ {
+  "text": "说到",
+  "startMs": 521,
+  "endMs": 966
+ },
+ {
+  "text": "ASIL",
+  "startMs": 1230,
+  "endMs": 2132
+ },
+ {
+  "text": "分",
+  "startMs": 2132,
+  "endMs": 2420
+ },
+ {
+  "text": "A",
+  "startMs": 2516,
+  "endMs": 2673
+ },
+ {
+  "text": "到",
+  "startMs": 2673,
+  "endMs": 2841
+ },
+ {
+  "text": "D",
+  "startMs": 2865,
+  "endMs": 2997
+ },
+ {
+  "text": "四级",
+  "startMs": 2997,
+  "endMs": 3514
+ },
+ {
+  "text": "那",
+  "startMs": 4053,
+  "endMs": 4209
+ },
+ {
+  "text": "这个",
+  "startMs": 4221,
+  "endMs": 4450
+ },
+ {
+  "text": "等级",
+  "startMs": 4462,
+  "endMs": 4990
+ },
+ {
+  "text": "到底",
+  "startMs": 5087,
+  "endMs": 5363
+ },
+ {
+  "text": "怎么",
+  "startMs": 5375,
+  "endMs": 5567
+ },
+ {
+  "text": "评",
+  "startMs": 5579,
+  "endMs": 5796
+ },
+ {
+  "text": "出来",
+  "startMs": 5796,
+  "endMs": 6168
+ },
+ {
+  "text": "靠",
+  "startMs": 6493,
+  "endMs": 6709
+ },
+ {
+  "text": "的",
+  "startMs": 6709,
+  "endMs": 6817
+ },
+ {
+  "text": "是",
+  "startMs": 6817,
+  "endMs": 7154
+ },
+ {
+  "text": "一套",
+  "startMs": 7250,
+  "endMs": 7538
+ },
+ {
+  "text": "叫",
+  "startMs": 7550,
+  "endMs": 7707
+ },
+ {
+  "text": "HARA",
+  "startMs": 7731,
+  "endMs": 8091
+ },
+ {
+  "text": "的",
+  "startMs": 8091,
+  "endMs": 8188
+ },
+ {
+  "text": "方法",
+  "startMs": 8200,
+  "endMs": 8632
+ },
+ {
+  "text": "它",
+  "startMs": 9211,
+  "endMs": 9310
+ },
+ {
+  "text": "只",
+  "startMs": 9322,
+  "endMs": 9478
+ },
+ {
+  "text": "问",
+  "startMs": 9478,
+  "endMs": 9622
+ },
+ {
+  "text": "三个",
+  "startMs": 9646,
+  "endMs": 9911
+ },
+ {
+  "text": "问题",
+  "startMs": 9923,
+  "endMs": 10403
+ },
+ {
+  "text": "后果",
+  "startMs": 10728,
+  "endMs": 11004
+ },
+ {
+  "text": "有",
+  "startMs": 11028,
+  "endMs": 11197
+ },
+ {
+  "text": "多",
+  "startMs": 11197,
+  "endMs": 11341
+ },
+ {
+  "text": "严重",
+  "startMs": 11353,
+  "endMs": 11846
+ },
+ {
+  "text": "叫",
+  "startMs": 12014,
+  "endMs": 12170
+ },
+ {
+  "text": "严重",
+  "startMs": 12182,
+  "endMs": 12651
+ },
+ {
+  "text": "度",
+  "startMs": 12651,
+  "endMs": 12867
+ },
+ {
+  "text": "场景",
+  "startMs": 13228,
+  "endMs": 13613
+ },
+ {
+  "text": "出现",
+  "startMs": 13625,
+  "endMs": 13949
+ },
+ {
+  "text": "得",
+  "startMs": 13949,
+  "endMs": 14021
+ },
+ {
+  "text": "有",
+  "startMs": 14045,
+  "endMs": 14201
+ },
+ {
+  "text": "多",
+  "startMs": 14201,
+  "endMs": 14358
+ },
+ {
+  "text": "频繁",
+  "startMs": 14370,
+  "endMs": 14923
+ },
+ {
+  "text": "叫",
+  "startMs": 15103,
+  "endMs": 15283
+ },
+ {
+  "text": "暴露",
+  "startMs": 15307,
+  "endMs": 15608
+ },
+ {
+  "text": "概率",
+  "startMs": 15620,
+  "endMs": 16040
+ },
+ {
+  "text": "驾驶员",
+  "startMs": 16243,
+  "endMs": 16868
+ },
+ {
+  "text": "能",
+  "startMs": 16892,
+  "endMs": 17012
+ },
+ {
+  "text": "不能",
+  "startMs": 17024,
+  "endMs": 17252
+ },
+ {
+  "text": "救",
+  "startMs": 17264,
+  "endMs": 17397
+ },
+ {
+  "text": "回来",
+  "startMs": 17397,
+  "endMs": 17841
+ },
+ {
+  "text": "叫",
+  "startMs": 18058,
+  "endMs": 18214
+ },
+ {
+  "text": "可控性",
+  "startMs": 18226,
+  "endMs": 18887
+ },
+ {
+  "text": "三个",
+  "startMs": 19475,
+  "endMs": 19761
+ },
+ {
+  "text": "维度",
+  "startMs": 19773,
+  "endMs": 20169
+ },
+ {
+  "text": "各自",
+  "startMs": 20193,
+  "endMs": 20434
+ },
+ {
+  "text": "打分",
+  "startMs": 20446,
+  "endMs": 20914
+ },
+ {
+  "text": "再",
+  "startMs": 21131,
+  "endMs": 21299
+ },
+ {
+  "text": "查",
+  "startMs": 21299,
+  "endMs": 21479
+ },
+ {
+  "text": "一",
+  "startMs": 21491,
+  "endMs": 21587
+ },
+ {
+  "text": "张",
+  "startMs": 21587,
+  "endMs": 21792
+ },
+ {
+  "text": "表",
+  "startMs": 21792,
+  "endMs": 22056
+ },
+ {
+  "text": "就",
+  "startMs": 22285,
+  "endMs": 22417
+ },
+ {
+  "text": "能",
+  "startMs": 22417,
+  "endMs": 22549
+ },
+ {
+  "text": "定出",
+  "startMs": 22561,
+  "endMs": 23042
+ },
+ {
+  "text": "ASIL",
+  "startMs": 23138,
+  "endMs": 23967
+ },
+ {
+  "text": "等级",
+  "startMs": 23979,
+  "endMs": 24496
+ },
+ {
+  "text": "分数",
+  "startMs": 25047,
+  "endMs": 25432
+ },
+ {
+  "text": "越",
+  "startMs": 25444,
+  "endMs": 25636
+ },
+ {
+  "text": "高",
+  "startMs": 25636,
+  "endMs": 25912
+ },
+ {
+  "text": "要求",
+  "startMs": 26129,
+  "endMs": 26429
+ },
+ {
+  "text": "越",
+  "startMs": 26441,
+  "endMs": 26646
+ },
+ {
+  "text": "严",
+  "startMs": 26646,
+  "endMs": 26958
+ },
+ {
+  "text": "D",
+  "startMs": 27211,
+  "endMs": 27403
+ },
+ {
+  "text": "级",
+  "startMs": 27403,
+  "endMs": 27547
+ },
+ {
+  "text": "一点",
+  "startMs": 27571,
+  "endMs": 27896
+ },
+ {
+  "text": "都",
+  "startMs": 27908,
+  "endMs": 28028
+ },
+ {
+  "text": "不能",
+  "startMs": 28028,
+  "endMs": 28220
+ },
+ {
+  "text": "含糊",
+  "startMs": 28232,
+  "endMs": 28725
+ },
+ {
+  "text": "一句话",
+  "startMs": 29314,
+  "endMs": 29872
+ },
+ {
+  "text": "等级",
+  "startMs": 30137,
+  "endMs": 30461
+ },
+ {
+  "text": "越",
+  "startMs": 30473,
+  "endMs": 30665
+ },
+ {
+  "text": "高",
+  "startMs": 30665,
+  "endMs": 30954
+ },
+ {
+  "text": "冗余",
+  "startMs": 31230,
+  "endMs": 31507
+ },
+ {
+  "text": "和",
+  "startMs": 31531,
+  "endMs": 31651
+ },
+ {
+  "text": "验证",
+  "startMs": 31663,
+  "endMs": 32096
+ },
+ {
+  "text": "就",
+  "startMs": 32120,
+  "endMs": 32240
+ },
+ {
+  "text": "得",
+  "startMs": 32240,
+  "endMs": 32372
+ },
+ {
+  "text": "越",
+  "startMs": 32384,
+  "endMs": 32552
+ },
+ {
+  "text": "狠",
+  "startMs": 32552,
+  "endMs": 32853
+ },
+ {
+  "text": "守",
+  "startMs": 33213,
+  "endMs": 33430
+ },
+ {
+  "text": "住",
+  "startMs": 33430,
+  "endMs": 33550
+ },
+ {
+  "text": "这",
+  "startMs": 33562,
+  "endMs": 33670
+ },
+ {
+  "text": "条",
+  "startMs": 33670,
+  "endMs": 33838
+ },
+ {
+  "text": "底线",
+  "startMs": 33851,
+  "endMs": 34355
+ },
+ {
+  "text": "才",
+  "startMs": 34536,
+  "endMs": 34716
+ },
+ {
+  "text": "叫",
+  "startMs": 34716,
+  "endMs": 34872
+ },
+ {
+  "text": "功能",
+  "startMs": 34896,
+  "endMs": 35173
+ },
+ {
+  "text": "安全",
+  "startMs": 35185,
+  "endMs": 35701
+ }
+]

@@ -1,0 +1,33 @@
+name: Feature request
+description: 新组件 / DSL 语法 / 模板 / 流程改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么场景
+      description: 现在哪里不方便 / 做不到？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 设想的新 DSL 写法 / 组件行为 / 命令；有草图或参考视频截图更好
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案 / 已考虑过的做法
+    validations: false
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 涉及范围（大概估一下）
+      options:
+        - label: DSL / compile.mjs
+        - label: src 组件 / 版式
+        - label: 模板层（templates/）
+        - label: 风格包（styles/）
+        - label: 音频 / 渲染编排

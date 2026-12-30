@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: typecheck
+        run: npm run typecheck
+      - name: compile --check (golden + templates)
+        run: |
+          mkdir -p out/ci
+          node scripts/compile.mjs script/v3-showcase.md out/ci/v3-showcase.json --check
+          node scripts/compile.mjs templates/data-lesson/script.template.md out/ci/tpl-data.json --check
+          node scripts/compile.mjs templates/compare-lesson/script.template.md out/ci/tpl-cmp.json --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: py_compile scripts
+        run: python -m py_compile scripts/*.py

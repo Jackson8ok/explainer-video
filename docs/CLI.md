@@ -1,0 +1,193 @@
+# CLI 命令参考
+
+> 从 README §1 / §5.2 / §7 / §8 拆出。所有命令默认在仓库根目录（`explainer-video/`）下执行。
+> 相关：[DSL 语法](DSL.md) · [模板](TEMPLATES.md) · [音频链路](AUDIO.md) · [架构](ARCHITECTURE.md)
+
+## 环境要求
+
+Node.js ≥ 18（实测 v24）、Python 3.9+（音频脚本用）、ffmpeg（解码 mp3 / 美化链 / 检查成片；
+只做 Remotion 渲染不需要它；`make_sample.py` 的离线 SAPI 音色需要 Windows 自带中文语音 Huihui）。
+
+## 命令大全
+
+```bash
+npm install                 # 安装 Remotion 4 / React 19 / ECharts 6 / zod 4
+
+# —— 音频（可选：仓库已带生成好的样例音频，改了口播稿才需要重跑）——
+pip install edge-tts
+python scripts/make_audio_edge.py --voice zh-CN-XiaoxiaoNeural --rate +4% --polish   # 推荐：神经语音，活人感强
+python scripts/make_sample.py     # 离线兜底：Windows SAPI Huihui → narration.wav + timings.json + words.json
+python scripts/make_sample.py script/sample.md   # 可指定脚本；默认读 script/sample.md
+SAPI_RATE=3 python scripts/make_sample.py script/why-safety.md   # SAPI_RATE: 语速 -10..10（默认 1；3≈4.6 字/s，贴近 edge +4%）
+python scripts/tts.py --list      # 统一入口（v4.3）：--engine edge|sapi 透传；azure/volc/cosyvoice 预留（见 AUDIO.md）
+
+# —— 编译 DSL → 分镜（有 timings.json 时会按实测时长重排场景，并换算 on=词）——
+node scripts/compile.mjs          # 等价 npm run compile
+node scripts/compile.mjs script/v3-showcase.md --suggest-cuts
+                                  # 末尾追加"切点建议"：按 words.json 的句末 / ≥0.28s 停顿，
+                                  # 打印每个场景内可用的 punch / sfx / 转场 / 元素 in 时间点（场景内相对秒）
+node scripts/compile.mjs script/v3-showcase.md --check
+                                  # 编译期静态检查（缺素材 / on= 未命中或多义 / in·out·punch·sfx·cam 越界 /
+                                  # overlay 越界·压字幕带·压主持人小窗·互相重叠（估算）/ hl / ECharts option）；
+                                  # 有 error 退出码 1，warn 只提示
+node scripts/compile.mjs script/v3-showcase.md --check --auto-cuts
+                                  # 额外把切点（句末标点 / ≥0.36s 停顿）自动回填成 punch + sfx（同位已有则跳过）
+
+# —— 模板（v5.1）：vars / data 占位符 + each 循环 + 数据驱动图表；用示例数据自检模板 ——
+node scripts/compile.mjs templates/data-lesson/script.template.md out/_tpl/storyboard.json --check
+                                  # 换一期新片：拷 templates/data-lesson/ 到 script/<栏目>/，改 data.json / vars.json
+# —— 模板示例实渲（03 期《ASIL 的四个等级》42.86s；script/tpl-demo/ = 模板示例拷出、vars 改 03）——
+#    注意：compile 到 public/storyboard.json 与 tts 会覆盖当前 public/audio → 先备份，跑完还原 v3-showcase 再 compile
+node scripts/compile.mjs script/tpl-demo/tpl-demo.md public/storyboard.json --check
+HTTPS_PROXY=http://<proxy-host>:8080 python scripts/tts.py --engine edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish
+node scripts/compile.mjs script/tpl-demo/tpl-demo.md public/storyboard.json --check
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/tpl_demo_16x9.mp4 --incremental --concurrency 2
+
+# —— 对比课模板（v5.4，第二栏目模板）：纯卡片 + 图表（A vs B 怎么选），不依赖配图；示例数据开箱自检 ——
+node scripts/compile.mjs templates/compare-lesson/script.template.md out/_tpl2/storyboard.json --check
+                                  # 示例数据无音频 → 估算 8 场 59.56s，0 错 0 警
+                                  # 换一期：拷 templates/compare-lesson/ 到 script/<栏目>/，改 data.json / vars.json（column/episode/tag/style/short）
+#    实渲示例 = script/cmp-demo/（新能源车基础课 01 期《磷酸铁锂 vs 三元锂》49.41s / 1483 帧；扁平矢量 + 系列包装 + 片尾题卡）
+#    node scripts/compile.mjs script/cmp-demo/cmp-demo.md public/storyboard.json --check → tts.py --engine edge … → compile → --draft 三比例各一条
+#    （compile/tts 会覆盖 public/audio 与 storyboard → 先备份，跑完把 v3-showcase 规范态还原：重新拷回音频 + compile）
+
+# —— 风格包（v5.3）：styles/<id>/style.json；选题稿 front matter 写 style: <id> 即整包切换 ——
+node scripts/compile.mjs script/style-swatch.md --check   # 样张（18.44s 无配音）：default / flat-vector / hand-drawn 三包对比
+#    改 script/style-swatch.md 的 style: 后 compile（写到 public/storyboard.json）再 render 一支 ≤20s 草稿：
+#    node scripts/render.mjs --comp ExplainerVideo16x9 --out out/swatch_<id>_16x9_draft.mp4 --draft --no-loudnorm
+#    渲染前先备份 public/storyboard.json，渲完还原并重新 compile script/v3-showcase.md。
+#    未写 %% enter 的场次，入场转场取风格包的 transition.default / dur（default=cut 0.55 / flat-vector=wipe 0.35 / hand-drawn=fade 0.4）。
+
+# —— 拉片学风格（v5.3 Step ②，离线、不需 key）：参考视频 → styles/<id>/style.json 草案 + report.md ——
+#    示例（已入库的 styles/learned-flat/ 就是这样学出来的；想重学换 --id 或加 --force）：
+python scripts/style_learn.py out/swatch_flat-vector_16x9_draft.mp4 --id my-style \
+    --name "我的风格" --name-en "My Style" [--frames 16] [--force] [--no-write]
+#    → styles/my-style/{style.json, report.md}；再拷一份样张脚本改 style: my-style 重渲草稿
+#    （备份 public/storyboard.json → 渲完还原），把两版抽帧拼在一起即可做"像不像"对照图
+
+# —— 一稿多版（v5.2）：series 系列包装 + short 短版裁剪 + 1:1 方版 ——
+node scripts/compile.mjs script/swatch-series.md out/_v52/swatch_series.json --variants --check
+                                  # 一次编译出两份：主版 swatch_series.json（20.84s = w1–w5 18.44s + 片尾题卡 2.4s）
+                                  #                短版 swatch_series.short.json（目标 9s → 自动选 w1 + w4 = 9.68s）
+                                  # series: {...} 写在前言 → 片头标 / 角标 / 章节条 / 进度条 / 片尾题卡（SeriesOverlay，全走风格包 token）
+                                  # short: 9（前言）或 --short 20（命令行）→ 首场必留，其余按「口播字数 + 30×元素数」贪心塞进目标时长
+                                  # 带旁白时：ffmpeg 切片 → public/audio/_variants/<slug>_short.* + 词级时间戳重排（_variants 为生成缓存，不入库）
+                                  # --short 20 单独用 = 只出短版（写到 out）；--variants 没给时长会报错；没有系列的稿也能 --short
+#    渲染某一份：先把目标 JSON 拷成 public/storyboard.json（规范态先备份），换 --comp 各渲一条，渲完还原：
+#      node scripts/render.mjs --comp ExplainerVideo16x9 --out out/_v52/series_16x9_draft.mp4 --draft --no-loudnorm
+#      node scripts/render.mjs --comp ExplainerVideo1x1  --out out/_v52/series_1x1_draft.mp4  --draft --no-loudnorm --no-bundle
+#    短版 JSON 自带切片音频/词时间戳，与主版 meta 哈希不同 → 段缓存 key 自然区分
+
+# —— 04 期《为什么要做汽车功能安全》（6 场 + series 系列包装 + 片尾题卡；edge 版成片 56.81s / 1705 帧）——
+#    compile 到 public/storyboard.json 与 tts/make_sample 会覆盖 public/audio → 先备份，跑完还原 v3-showcase 再 compile
+node scripts/compile.mjs script/why-safety.md public/storyboard.json --check        # 估时长（无音频时按字数估）
+HTTPS_PROXY=http://<proxy-host>:8080 python scripts/tts.py --engine edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish
+#    正常情况下经 HTTPS_PROXY 直连即可；若网络对 speech.platform.bing.com 有拦截/断流（connect 被重置），
+#    可换网络或自备本地转发/代理后重试（--proxy http://127.0.0.1:7890 之类）。
+#    断网时的离线兜底：SAPI_RATE=3 python scripts/make_sample.py script/why-safety.md（SAPI 版 54.11s，留档 _54s.mp4）
+#    edge 配音脚本不产 BGM：按旁白总长 + 片尾 2.4s 重铺 public/audio/bgm.wav（make_sample.synth_bgm）
+node scripts/compile.mjs script/why-safety.md public/storyboard.json --check        # 按实测时间回填 on= 并校时（0 错 0 警）
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/why04_16x9.mp4 --incremental --concurrency 2
+node scripts/render.mjs --comp ExplainerVideo9x16 --out out/why04_9x16.mp4 --incremental --concurrency 2
+#    片尾题卡（无口播静音场）：edge 配音自动跳过；若 BGM 也没铺到片尾，render.mjs 拼接时自动补等长静音
+
+# —— 普通口播稿 → LLM 自动写 DSL → 配音 → 编译校验 → 失败回灌重试（闭环）——
+LLM_API_KEY=sk-... LLM_MODEL=gpt-4o-mini node scripts/auto_compile.mjs script/new.md --out script/new.auto.md
+node scripts/auto_compile.mjs --selftest   # 离线自测（内置短稿 + 2 条 canned 回复，不调 API，自动还原状态；需 Windows SAPI）
+# 其它参数：--base-url（OpenAI 兼容端点，默认 https://api.openai.com/v1）、--max-retry 2、--apply（直接写入
+# public/storyboard.json）、--no-audio（复用现有 public/audio）、--mock <file>（离线 canned 回复，=== 分隔）
+
+# —— 预览（浏览器里实时拖动时间轴）——
+npm run studio
+
+# —— 渲染成片：render.mjs 统一编排（bundle → 渲染 → 拼接 → loudnorm）——
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/draft_16x9.mp4 --draft --incremental
+                                  # 审片草稿：960×540 / crf 30 / veryfast，场景级增量（未改动场景命中缓存）
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/v4_16x9.mp4 --incremental
+                                  # 正片：1080p，改 1 场后重跑同一条命令 → 只重渲改动段（含相邻段的转场尾巴）
+node scripts/render.mjs --comp ExplainerVideo9x16 --out out/v4_9x16.mp4 --incremental
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/x.mp4 --plan      # 只看渲染计划（各段帧区间/缓存命中），不渲染
+# 选项：--no-bundle（跳过重新 bundle）、--no-loudnorm、--target -14 / --tp -1、--concurrency 3（默认，别更高）、
+#       --browser <path>（默认取 env REMOTION_BROWSER 或本机 Edge）、--bundle-dir out/bundle、--cache-dir out/_segcache
+
+# —— 响度归一（单独用；render.mjs 默认已包含）——
+python scripts/loudnorm.py in.mp4 out.mp4          # 两遍 loudnorm + ebur128 复核，默认 −14 LUFS / 真峰 ≤ −1 dBTP
+
+# —— 素材规范化（新空镜 / 主持人口播视频入库前；v4.3）——
+python scripts/normalize_clip.py raw.mp4 public/clips/xxx.mp4 --size 1920x1080   # h264/yuv420p/30fps/1s GOP/无音轨/faststart
+python scripts/normalize_clip.py --check public/clips/xxx.mp4                     # 体检：逐项 PASS/FAIL（退出码 1 = 不合格）
+```
+
+> **浏览器说明**：Remotion 默认会自动下载 Chrome Headless Shell。如果网络下载被拦，
+> 指定本机已有的 Chromium 内核浏览器即可：
+>
+> ```bash
+> npx remotion render src/index.ts ExplainerVideo16x9 out/video_16x9.mp4 \
+>   --browser-executable="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+> ```
+>
+> 在 `remotion.config.ts` 里 `Config.setBrowserExecutable(...)` 或环境变量
+> `REMOTION_BROWSER_EXECUTABLE` 也可以，三种方式等价。`scripts/render.mjs` 会自动探测本机 Edge / Chrome 路径（或 `--browser` / `REMOTION_BROWSER`）。
+
+改文案的标准流程（v4）：**改稿（人或 `auto_compile.mjs`）→ 重跑音频（`make_audio_edge.py`；离线兜底 `make_sample.py`，`auto_compile` 会自动做）→
+`compile … --check --auto-cuts` → `render.mjs --draft --incremental` 出草稿审片 → 满意后去掉 `--draft` 出正片**。
+改 1 场后重跑同一条渲染命令即可，未改动场景命中缓存。不重跑音频也可以，编译脚本会按字数估算场景时长（0.24s/字 + 1s），只是画面动作会和口播对不准。
+
+**改动后先 `npm run compile` 再渲染**：`compile` 产出 `public/storyboard.json`，Remotion 渲染读的就是它；
+用 `remotion still` / `render` 直接指向 `src/index.ts` 时每次都会重新打包 `public/`，无需手动清缓存。
+
+## 素材规范化：`scripts/normalize_clip.py`（v4.3）
+
+下载 / AI 生成 / 自己拍的**视频素材**（空镜、主持人口播）入库前先转成「渲染友好标准件」：
+
+```bash
+python scripts/normalize_clip.py raw.mp4 public/clips/xxx.mp4 --size 1920x1080 --fps 30   # 横屏空镜
+python scripts/normalize_clip.py raw.mp4 public/host/talk.mp4      --size 1080x1920      # 竖构图主持人
+python scripts/normalize_clip.py --check public/clips/xxx.mp4                              # 只体检：逐项 PASS / FAIL（退出码 1 = 不合格）
+```
+
+标准（`--check` 逐项判定）：mp4 容器 + **仅视频流（无音轨）** + H.264 High / yuv420p / tv range + **恒定帧率 30fps** +
+分辨率严格等于 `--size`（**cover 裁切**：等比放大铺满后居中裁掉多余，不拉伸不黑边）+ **GOP ≤ 1 秒**（`--gop` 默认 = fps）
++ **faststart**。可选 `--crf 20`、`--preset medium`。
+
+为什么：Chromium 对 yuv444p / 10bit / 变帧率 / 超长 GOP 的解码不稳（轻则色偏，重则 1080p 单帧超时），
+原始素材带音轨还白占解码内存。样例 `public/clips/broll-road.mp4` 已是标准件（12s / `--check` PASS）；
+实测：25fps / yuv444p / 720p / 带音轨 / moov 后置的 3s 素材 → 4.6s 转成 1080p 标准件并体检 PASS。
+
+## 换成自己的音频
+
+1. 录一条整段旁白（或任意 TTS），替换 `public/audio/narration.wav`（单声道 / 任意采样率，Remotion 会重采样）。
+2. 生成场景时间轴 `timings.json`：`{"s1":{"start":0.15,"dur":11.41,"speech":10.96}, ...}`，
+   `start` 是该场景口播起点（秒），`dur` 到下一场景起点（含停顿）。`speech` 仅用于打印。
+3. 生成词级时间戳 `words.json`：`[{"text":"信托","startMs":150,"endMs":420}, ...]`
+   （毫秒，整条音频的**绝对时间**；`text` 可以是单字也可以是多字词）。
+   - 理想方案：`pip install whisperx && python scripts/align.py`；
+   - 或直接看 `make_audio_edge.py` 的产物格式照着写。
+4. 没有 `words.json` 也能播：`StoryboardVideo` 会退化为按场景口播**均分**的字幕块，只是没有逐字高亮，
+   `on=词` 也无法解析（编译会给出警告并把 `in` 记为 0）。
+
+## 用 LLM 自动写稿：`scripts/auto_compile.mjs`（v4 闭环）
+
+`prompts/compile.md` 是 DSL v2 的完整 system prompt（18 类组件含 v3 五个新组件、`on=词`、镜头/转场/音效约定，带示例输入/输出）。
+规则解析器 `compile.mjs` 本身**不调用任何模型**，离线可跑；`auto_compile.mjs` 把「普通口播稿 → 成片前的一切」串成闭环：
+
+```
+普通口播稿 ──LLM(OpenAI 兼容 /chat/completions)──▶ 候选 DSL ──▶ 落盘 out/_auto/<name>.r<k>.md
+     ▲                                                              │
+     │                                             口播文本有变化才重跑 make_sample.py（配音 + 计时）
+     │                                                              ▼
+     └── ✗ 错误清单回灌（≤ --max-retry 次，默认 2）◀── compile.mjs … --check --auto-cuts（退出码 1?）
+                                                                    │ 0
+                                                                    ▼
+                                                  复制到 --out（默认 script/auto.md）；--apply 则同时写 public/storyboard.json
+```
+
+- **给模型的素材清单是真实的**：脚本扫描 `public/images|clips|host|audio/sfx`，把现有路径列给模型，缺图会被告知"只能引用这些或写 TODO_待补图"。
+- **回灌的是编译器的真实错误**（`✗ [s1] Image「images/x.jpg」缺少素材文件…` 这种），并再次强调"口播行保持原文"。
+- **重试省时**：重试时若口播正文没变（LLM 只改了画面标注），复用上一轮配音，不重复跑 TTS。
+- **配置**：`LLM_API_KEY`（或 `OPENAI_API_KEY`）+ `LLM_BASE_URL`（默认 `https://api.openai.com/v1`，任何 OpenAI 兼容端点都行）+ `LLM_MODEL`（默认 `gpt-4o-mini`），
+  或命令行 `--api-key/--base-url/--model`。没有 key 会直接退出（码 2）并打印用法。
+- **离线验证**：`node scripts/auto_compile.mjs --selftest` 用内置短稿 + 2 条 canned 回复（第 1 条故意引用不存在的图 → 被 `--check` 拦下 → 回灌 → 第 2 条通过），
+  全程跑真实的 `make_sample.py` + `compile.mjs`，结束时自动还原 `public/audio` 与 `public/storyboard.json`。
+  `--mock <file>` 可喂自己的 canned 回复（回复之间用一行 `===` 分隔）。
+- 说明：**真实 LLM API 调用未在本机沙箱里实测**（没有配置 key）；协议是标准 OpenAI `chat/completions`，返回内容从 ``` 代码块里提取 DSL。
