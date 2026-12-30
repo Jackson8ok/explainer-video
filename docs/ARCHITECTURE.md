@@ -28,6 +28,7 @@ src/transitions.ts       转场样式表：cut / fade / slide-over / zoom-throug
 src/components/*         18 个画面组件 + CaptionLayer + Background + SeriesOverlay（v5.2 系列包装层）
         ▼
 scripts/render.mjs       bundle → 分段渲染（--draft 草稿 / --incremental 场景级缓存 HIT·MISS）→ ffmpeg 拼接 → loudnorm
+                         → [--qa] scripts/frame_qa.py 成片抽帧 QA（空白帧 / 冻结帧）
         ▼
 out/video_16x9.mp4 / out/video_9x16.mp4   (h264 + aac 48k, 30fps, −14 LUFS / 真峰 ≤ −1 dBTP)
 ```
@@ -98,7 +99,8 @@ src/
 | 脚本 | 作用 |
 |---|---|
 | `compile.mjs` | DSL v2 → `public/storyboard.json`（cam/punch/enter/on=词；`--suggest-cuts` / `--check` / `--auto-cuts`；模板层 vars/data/`%% each`/`option._source`；风格包 `style:`；一稿多版 `series:` / `short:` / `--variants`）。纯 Node、离线、不调模型 |
-| `render.mjs` | 渲染编排：bundle → 草稿/正片 → 场景级增量（`out/_segcache`）→ ffmpeg 拼接 → loudnorm |
+| `render.mjs` | 渲染编排：bundle → 草稿/正片 → 场景级增量（`out/_segcache`）→ ffmpeg 拼接 → loudnorm →（`--qa`）抽帧 QA |
+| `frame_qa.py` | 成片抽帧 QA（v5.5）：渲染产物均匀抽样 8 帧（ffmpeg → 灰度 480 宽 → numpy）→ 空白帧（std < 3.0）/ 冻结帧（相邻抽样帧差 < 1.2，分段 < 0.25）；`--json` 报告、`--save-frames` 存 PGM；退出码 1 = 不合格 |
 | `loudnorm.py` | 成片/旁白响度归一（EBU R128 两遍/迭代 loudnorm → −14 LUFS / 真峰 ≤ −1 dBTP，ebur128 复核） |
 | `auto_compile.mjs` | 普通口播稿 → LLM（`prompts/compile.md`）→ 配音 → `--check --auto-cuts` → 失败回灌重试 ≤2（`--selftest` / `--mock`） |
 | `make_audio_edge.py` | edge-tts 神经语音配音 → narration.wav + words.json + timings.json（静音场/片尾题卡自动跳过） |

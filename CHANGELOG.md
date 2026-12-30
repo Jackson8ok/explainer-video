@@ -2,6 +2,13 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号沿用项目内的 v 代际（SemVer：`MAJOR.MINOR.PATCH`）。
 
+## [5.5.0] - 2026-12-30
+
+### Added
+- **成片抽帧 QA `scripts/frame_qa.py`**：对渲染产物 mp4 均匀抽样 8 帧（ffmpeg → 灰度 480 宽 → numpy）自动查**空白帧**（灰度 std < 3.0）与**冻结帧**（相邻抽样帧最大平均绝对差 < 1.2，分段 < 0.25）；`--json` 落盘报告、`--save-frames` 存 PGM、退出码 1 = 不合格。阈值按 29 支真实草稿 / 成片标定（未沿用上游 readcheck 的 4.5 空白阈值，它会误杀深色暗场）。
+- `render.mjs --qa`：渲完自动跑抽帧 QA（不合格 → 退出码 1）；`npm run qa -- <mp4>`；`package.json` 加 `qa` 脚本。
+- 文档：`docs/CLI.md` 新增「成片抽帧 QA」一节；`docs/VERIFICATION.md` §3 记录标定集极值 / 合成反例（纯黑 / 纯白 / 静图循环 / 尾段冻结 / 中段黑场）/ 端到端实渲；CONTRIBUTING 的 PR 最小验证补抽帧 QA。
+
 ## [5.4.0] - 2026-12-30
 
 ### Added

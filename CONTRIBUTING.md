@@ -22,7 +22,7 @@ node scripts/render.mjs --comp ExplainerVideo16x9 --out out/draft.mp4 --draft --
 
 1. `node scripts/compile.mjs <改过的稿>.md out/x.json --check` → 0 错 0 警
 2. `npx tsc --noEmit`（= `npm run typecheck`）→ 通过
-3. 改了画面 / 稿子：渲草稿（`--draft --no-loudnorm`）抽帧或拼图目检；改了音频链路：给出现象/数值对照（`ffprobe` / `ebur128` / 差分脚本输出任选）
+3. 改了画面 / 稿子：渲草稿（`--draft --no-loudnorm`）抽帧或拼图目检 + 跑 `python scripts/frame_qa.py <草稿.mp4>`（或渲时加 `--qa`）→ PASS（空白帧 / 冻结帧体检，退出码 0）；改了音频链路：给出现象/数值对照（`ffprobe` / `ebur128` / 差分脚本输出任选）
 
 CI 会跑（ubuntu）：`npm ci` → `npm run typecheck` → 三条自带稿的 `--check`（`script/v3-showcase.md` + `templates/data-lesson` + `templates/compare-lesson`）→ `python -m py_compile scripts/*.py`。**CI 不跑渲染**（太慢），渲染验证请在 PR 里附结果。
 

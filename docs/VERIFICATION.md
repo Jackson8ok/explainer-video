@@ -16,6 +16,7 @@
 | 增量缓存 | `render.mjs … --plan` | 该 HIT 的 HIT（改 1 场 → 本场 + 下一场 MISS；改 `src/**` → 全 MISS 属预期） |
 | 音频差分 | 新旧草稿解码对齐后做逐样本差（`new − old` / `new − 无 sfx 基线`），20ms 能量检事件 | 事件时刻 = 预期 sfx（±0.06s）且无多余；窗外底噪/尾巴达标；三画幅解码音轨逐样本一致；旁白包络相关 → 1 |
 | 画面 | 全量重渲 vs 旧成片逐帧 PSNR；草稿抽帧拼图目检（每画幅逐场） | 最低 PSNR > 40 dB 视为视觉一致；拼图目检无裁切 / 无遮挡 / 字幕对位 |
+| 成片像素 | `python scripts/frame_qa.py <mp4>`（或 `render.mjs --qa`） | 抽样 8 帧：空白帧（std < 3.0）/ 冻结（相邻帧差 < 1.2，分段 < 0.25）全过 → 退出码 0 |
 | 规范态还原 | 每次试验前备份 `public/audio` + `public/storyboard.json`，跑完还原并核对 | audio 文件清单 md5 逐条一致、storyboard md5 `94c92ca6…` |
 
 ## 2. 实渲验证记录（v5.1 → v5.4，2026-12-23 ~ 12-30）
@@ -111,3 +112,34 @@
   结果：16:9 md5 `fbdafce388032245e9dd5889838ae82a`（992,601 B）/ 9:16 `280853fea635897c50a66689896c6d37`（912,928 B）/ 1:1 `7e64a4794ff2fe85090ed40085704937`（912,118 B），各 576 帧 / 19.200s（960×540 / 540×960 / 540×540）；基线 `cmp_demo_short_16x9_nosfx_draft.mp4` md5 `c89145b5424969d06692d7c2eca7d245`。
   **验证**（`out/_cmp01/verify_short.py`，留档 `verify_short_results.txt`）**PASS**：三画幅解码音轨逐样本一致（48k mono 921,600 样本，样本和 −144.8375）；`lib 轨 = 16:9 − 基线` 阈上 6 事件 → 合并 1 个尾巴（8.00s −47.5 dB）→ **5 主事件全命中**（open pop 0.46 / verdict pop 7.38·7.68·7.98 / endcard confirm 16.89，Δ −0.01…−0.03s，包络峰 −19.9 / −19.2 / −20.7 / −22.4 / −17.7 dB），窗外 |lib| 最大 −46.6 dB（尾巴）；基线各窗 RMS：open 旁白 −19.8 dB、verdict 旁白 −19.2 dB、片尾仅 bgm −34.1 dB、片头留白 −68.5 dB；基线包络 vs 切片旁白包络相关 0.9970 @ lag 0（旁白逐字对齐切片）。
   拼图 `docs/assets/preview-compare-lesson-short.png`（2,202×1,759，890,820 B，md5 `086ee88b029eb3007579d3063593a4d0`）目检 OK（16:9 片头题卡 / IconRow 三项 / 字幕高亮 / 章节条 / 进度条，9:16 与 1:1 窄版式无裁切）；草稿拷 `explainer-video_v5.4_对比课模板_短版20s_磷酸铁锂vs三元锂_{16x9,9x16,1x1}_草稿.mp4`；`restore_canonical.py` → audio manifest 30/30 ALL OK、文件列表无多无缺、storyboard `94c92ca6…`。
+
+## 3. 成片抽帧 QA `scripts/frame_qa.py`（v5.5，2026-12-30）
+
+借鉴 doorlessai/explainer-video 的 readcheck 思路做「渲后体检」：不依赖浏览器 / DOM，直接对成片 mp4 抽帧（ffprobe 取时长 →
+均匀取 N 个时刻 `t_i = ((i + 0.45) / N) × 时长` → ffmpeg 抽 1 帧 → 灰度缩到 480 宽 → numpy 算每帧 std 与相邻抽样帧平均绝对差）。
+查三类问题：空白帧（std < `--min-std`）、全程冻结（最大相邻差 < `--min-diff`）、分段冻结（任一相邻对 < `--pair-diff`，两端都非空白才报）。
+阈值**按本仓库真实产物标定**，没有照搬上游默认值。
+
+- **标定集（29 支，全部 PASS，退出码 0）**：v5.4 对比课模板三画幅 + 短版三画幅 6 支草稿（960×540 / 540×960 / 540×540）；
+  v5.2 / v5.3 系列包装 / 方版 / 样张草稿 13 支（深色 default + 浅色 flat-vector / hand-drawn / learned-flat）；
+  v1–v5.4 成片 10 支（1080p 16:9 与 9:16：46s / v2 46s / 02 期 43s / 03 期 43s / 04 期 57s）。
+  实测极值：**minStd 最低 4.36**（v1 深色 9:16 `explainer-video_9x16_46s.mp4` t=2.59s 片头暗场，仅一条字幕「先看一个数字。」，
+  抽帧目检确认真实画面；次低 5.23 = 同批 16:9），其余 27 支 ≥ 11.19（草稿最低 = v5.2 主版 16:9 的 11.19）；
+  **maxDiff 最低 5.66**（同批 9:16 成片；草稿最低 5.67 = 短版 9:16，19.2s，8 帧 7 对）；
+  **相邻对平均绝对差最低 0.69**（短版 9:16 verdict 静止卡 13.08→15.48s；次低 1.23 = 同批 9:16 成片）。
+  → 默认阈值 `--min-std 3.0 / --min-diff 1.2 / --pair-diff 0.25`，对实测极值留 1.4–4.7 倍余量。
+  **上游 readcheck 的 4.5 空白阈值未沿用**：会把上述 v1 深色暗场（std 4.36）误判成空白帧。
+- **合成反例（5 支，全部按预期 FAIL，退出码 1；`out/_qa_syn/`，不入库）**：
+  纯黑 5s / 纯白 5s → 8 帧空白（std 0.00，mean 16.0 / 235.0）+ 全程冻结（maxDiff 0.000）；
+  单帧静图循环 5s（testsrc2 静帧）→ std 64.75 但 maxDiff 0.000 → 全程冻结 + 按对冻结 7 条；
+  动 4s（testsrc2）+ 静 4s → 全程 maxDiff 9.590 不报，按对判命中尾段 3 对（4.45→5.45→6.45→7.45s，diff 0.000）；
+  中段 3s 黑场（5s 动 + 3s 黑 + 5s 动 = 13s）→ t=5.61s / 7.23s 空白帧命中（两帧都空白 → 不重复报按对冻结），其余帧 std 64.8–65.1 不误报。
+- **错误处理**：文件不存在（ffprobe 失败）/ 无视频流（纯音频 mp4）→ 「✗ 无法体检」+ 退出码 2；`--json` 落盘完整报告
+  `{passed, params, videos:[{video, passed, duration, width, height, frames:[{t, mean, std}], diffs:[{t0, t1, meanAbsDiff}],
+  minStd, maxDiff, minPairDiff, issues}]}`；`--save-frames` 把空白 / 冻结帧存 PGM 已实测写出 9 个文件。
+- **接线与端到端**：`render.mjs --qa`（渲完自动跑，退出码 1 会抛出中断）；`npm run qa -- <mp4>`（已实测转发参数 + 退出码透传）。
+  端到端实渲：`node scripts/render.mjs --comp ExplainerVideo16x9 --out out/_qa_syn/v3_showcase_16x9_qa_draft.mp4 --draft --no-loudnorm --qa`
+  （规范态 v3-showcase，`--draft --no-loudnorm` 直渲）→ 1105 帧 / 36.84s / 960×540，bundle 60.1s + 渲染 195.4s → `[qa]` 段 3.2s 输出
+  `frame_qa.py` 报告 `✓ PASS 36.84s 960×540 samples=8 minStd=18.84 maxDiff=86.233 minPairDiff=11.391`
+  （std 46.7 / 20.7 / 24.5 / 32.7 / 19.5 / 100.9 / 18.8 / 41.5；diff 29.52 / 14.24 / 13.17 / 15.52 / 86.23 / 81.58 / 11.39）→ `[qa] ✓ 抽帧 QA 通过` →
+  `✓ 输出 … (总耗时 258.7s)` → **退出码 0**。渲后规范态未动（storyboard md5 `94c92ca6…`、audio 30/30）。

@@ -63,6 +63,9 @@ node scripts/compile.mjs script/v3-showcase.md out/x.json --check
 # 2) 渲染草稿（960×540，审片用）
 node scripts/render.mjs --comp ExplainerVideo16x9 --out out/draft_16x9.mp4 --draft --no-loudnorm
 
+# 2b) 成片抽帧 QA：空白帧 / 冻结帧体检（也可在 render.mjs 上挂 --qa 渲完自动跑）
+python scripts/frame_qa.py out/draft_16x9.mp4
+
 # 3) 正片（1080p + 场景级增量 + 响度归一）
 node scripts/render.mjs --comp ExplainerVideo16x9 --out out/video_16x9.mp4 --incremental
 
@@ -105,11 +108,11 @@ explainer-video/
 | 文档 | 内容 |
 |---|---|
 | [docs/DSL.md](docs/DSL.md) | DSL v2 语法：front matter、场景、cam/punch/enter、`on=词`、`%% sfx`、模板层（vars/data/each）、一稿多版（series/short）、18 组件参数表 |
-| [docs/CLI.md](docs/CLI.md) | 全部命令参考：编译 / 渲染 / 音频 / 模板 / 风格包 / 拉片 / 素材规范化 / `auto_compile` / 浏览器说明 |
+| [docs/CLI.md](docs/CLI.md) | 全部命令参考：编译 / 渲染 / 音频 / 模板 / 风格包 / 拉片 / 素材规范化 / 成片抽帧 QA / `auto_compile` / 浏览器说明 |
 | [docs/TEMPLATES.md](docs/TEMPLATES.md) | 栏目模板怎么用、怎么换一期新片、怎么做自己的模板（另见 `templates/*/README.md`） |
 | [docs/AUDIO.md](docs/AUDIO.md) | 声音链路：edge-tts、`--polish` 混音链、BGM 闪避、响度归一、SFX、SAPI 兜底、`tts.py` |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 数据流、图层顺序、增量缓存 key、主题 token / 三画幅、源码与脚本结构、已知取舍与内存问题 |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | 校验手法（`--check` / golden md5 / 差分验证 / PSNR / 拼图目检）+ v5.1→v5.4 实渲验证记录 |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | 校验手法（`--check` / golden md5 / 差分验证 / PSNR / 拼图目检 / 抽帧 QA）+ v5.1→v5.4 实渲验证记录 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图（离线可做 / 需外部依赖 / 非目标） |
 | [CHANGELOG.md](CHANGELOG.md) | 版本记录（Keep a Changelog） |
 | [styles/README.md](styles/README.md) | 风格包字段、新增方法、组件消费 token 规则 |

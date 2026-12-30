@@ -107,8 +107,15 @@ node scripts/render.mjs --comp ExplainerVideo16x9 --out out/v4_16x9.mp4 --increm
                                   # 正片：1080p，改 1 场后重跑同一条命令 → 只重渲改动段（含相邻段的转场尾巴）
 node scripts/render.mjs --comp ExplainerVideo9x16 --out out/v4_9x16.mp4 --incremental
 node scripts/render.mjs --comp ExplainerVideo16x9 --out out/x.mp4 --plan      # 只看渲染计划（各段帧区间/缓存命中），不渲染
-# 选项：--no-bundle（跳过重新 bundle）、--no-loudnorm、--target -14 / --tp -1、--concurrency 3（默认，别更高）、
+# 选项：--no-bundle（跳过重新 bundle）、--no-loudnorm、--qa（渲完自动抽帧 QA，见下）、--target -14 / --tp -1、--concurrency 3（默认，别更高）、
 #       --browser <path>（默认取 env REMOTION_BROWSER 或本机 Edge）、--bundle-dir out/bundle、--cache-dir out/_segcache
+
+# —— 成片抽帧 QA（v5.5）：渲染产物自动查「空白帧 / 冻结帧」——
+python scripts/frame_qa.py out/draft_16x9.mp4                      # 单支体检；退出码 0 过 / 1 有 issue / 2 读不了视频
+python scripts/frame_qa.py a_16x9.mp4 a_9x16.mp4 a_1x1.mp4         # 一次查多支（任一不合格即退出码 1）
+python scripts/frame_qa.py out/x.mp4 --json out/x.qa.json --save-frames out/qa_frames   # JSON 报告 + 空白/冻结帧存 PGM
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/x.mp4 --qa                  # 渲完自动跑（不合格 → 退出码 1）
+npm run qa -- out/draft_16x9.mp4
 
 # —— 响度归一（单独用；render.mjs 默认已包含）——
 python scripts/loudnorm.py in.mp4 out.mp4          # 两遍 loudnorm + ebur128 复核，默认 −14 LUFS / 真峰 ≤ −1 dBTP
@@ -153,6 +160,32 @@ python scripts/normalize_clip.py --check public/clips/xxx.mp4                   
 为什么：Chromium 对 yuv444p / 10bit / 变帧率 / 超长 GOP 的解码不稳（轻则色偏，重则 1080p 单帧超时），
 原始素材带音轨还白占解码内存。样例 `public/clips/broll-road.mp4` 已是标准件（12s / `--check` PASS）；
 实测：25fps / yuv444p / 720p / 带音轨 / moov 后置的 3s 素材 → 4.6s 转成 1080p 标准件并体检 PASS。
+
+## 成片抽帧 QA：`scripts/frame_qa.py`（v5.5）
+
+渲染产物 mp4 的自动体检：**空白帧**（黑屏 / 白屏 / 漏渲）与**冻结帧**（静态图 / 时间轴卡死）。只看成片像素，不依赖源码或浏览器。
+
+```bash
+python scripts/frame_qa.py out/draft_16x9.mp4                               # 退出码 0 全过 / 1 有 issue / 2 读不了视频
+python scripts/frame_qa.py a_16x9.mp4 a_9x16.mp4 a_1x1.mp4                  # 一次查多支，任一不合格 → 1
+python scripts/frame_qa.py out/x.mp4 --samples 8 --min-std 3.0 --min-diff 1.2 --pair-diff 0.25 \
+                                    --json out/x.qa.json --save-frames out/qa_frames
+node scripts/render.mjs --comp ExplainerVideo16x9 --out out/x.mp4 --qa      # 渲完自动跑（失败 → 退出码 1）
+npm run qa -- out/draft_16x9.mp4
+```
+
+做法：ffprobe 取时长 / 分辨率 → 均匀取 N 个时刻 `t_i = ((i + 0.45) / N) × 时长` → ffmpeg 逐点抽 1 帧 → 灰度、等比缩到宽 `--width`（默认 480，
+三画幅草稿 / 正片同尺度）→ numpy 算每帧 std 与相邻抽样帧平均绝对差。
+
+| 判据 | 默认阈值 | 含义 |
+|---|---|---|
+| 空白帧 | 任一抽样帧灰度 std < `--min-std` **3.0** | 整帧近乎纯色（黑屏 / 白屏 / 漏渲） |
+| 冻结（全程） | 相邻抽样帧最大平均绝对差 < `--min-diff` **1.2** | 全程没动（静态图 / 时间轴卡死） |
+| 冻结（分段） | 任一相邻对平均绝对差 < `--pair-diff` **0.25** | 该段没变化（两端都非空白才报；`0` 关闭） |
+
+阈值按本仓库 29 支真实草稿 + 成片标定（极值与合成反例见 [VERIFICATION](VERIFICATION.md) §3）：深色片暗场最低 std 4.36、maxDiff 最低 5.66、
+相邻对差最低 0.69 → 默认阈值留 1.4–4.7 倍余量。**没沿用上游 readcheck 的 4.5 空白阈值**——它会把我们深色风格包的正常暗场
+（片头只有一条字幕）误判成空白。`--json` 报告含每帧 mean/std、每对 diff 与 issues 列表，便于 PR 里贴结果。
 
 ## 换成自己的音频
 

@@ -16,6 +16,7 @@
  *                        仅当 public/ 自上次 bundle 后未变时才可用 —— 改过 storyboard/音频/图片后
  *                        再用它, 会拿旧 bundle 渲染并按新 key 写进段缓存 (缓存写脏, 须删这批段重跑)
  *   --no-loudnorm        跳过最终响度归一 (默认两遍 loudnorm → --target LUFS / --tp dBTP)
+ *   --qa                 渲完自动跑成片抽帧 QA (scripts/frame_qa.py: 空白帧 / 冻结帧; 不合格 → 退出码 1)
  *   --target <LUFS>      响度目标, 默认 -14
  *   --tp <dBTP>          真峰上限, 默认 -1
  *   --concurrency <n>    Remotion 并发, 默认 3 (本机 12 线程 / 16GB, 不要更高)
@@ -58,6 +59,7 @@ function parseArgs(argv) {
     plan: false,
     noBundle: false,
     noLoudnorm: false,
+    qa: false,
     target: -14,
     tp: -1,
     concurrency: 3,
@@ -84,6 +86,7 @@ function parseArgs(argv) {
       case "plan": a.plan = true; break;
       case "no-bundle": a.noBundle = true; break;
       case "no-loudnorm": a.noLoudnorm = true; break;
+      case "qa": a.qa = v === undefined || v !== "false"; break;
       case "target": a.target = Number(v); break;
       case "tp": a.tp = Number(v); break;
       case "concurrency": a.concurrency = Number(v) || 3; break;
@@ -160,6 +163,13 @@ function loudnorm(a, src, dst) {
     `--target=${a.target}`, `--tp=${a.tp}`,
   ], { capture: true });
   process.stdout.write(r.stdout);
+}
+
+function frameQa(out) {
+  const tb = Date.now();
+  console.log(`[qa] 成片抽帧 QA (空白帧 / 冻结帧): scripts/frame_qa.py ${out}`);
+  runStep("python", ["scripts/frame_qa.py", fwd(out)]);
+  console.log(`[qa] ✓ 抽帧 QA 通过 (${((Date.now() - tb) / 1000).toFixed(1)}s)`);
 }
 
 function remotionCommon(a, browser) {
@@ -285,7 +295,7 @@ function concatSegments(a, segs, cacheDir, rawOut, fps) {
 function main() {
   const a = parseArgs(process.argv.slice(2));
   if (!a.comp || !a.out) {
-    console.error("用法: node scripts/render.mjs --comp ExplainerVideo16x9|9x16|1x1 --out out/x.mp4 [--draft] [--incremental] [--plan]");
+    console.error("用法: node scripts/render.mjs --comp ExplainerVideo16x9|9x16|1x1 --out out/x.mp4 [--draft] [--incremental] [--plan] [--qa]");
     process.exit(2);
   }
   if (a.noBundle && !a.plan) {
@@ -328,6 +338,7 @@ function main() {
       loudnorm(a, rawOut, a.out);
       fs.rmSync(rawOut, { force: true });
     }
+    if (a.qa) frameQa(a.out);
     console.log(`✓ 输出 ${a.out}  (总耗时 ${elapsed()})`);
     return;
   }
@@ -348,6 +359,7 @@ function main() {
     loudnorm(a, rawOut, a.out);
     fs.rmSync(rawOut, { force: true });
   }
+  if (a.qa) frameQa(a.out);
   console.log(`✓ 输出 ${a.out}  (总耗时 ${elapsed()})`);
 }
 
