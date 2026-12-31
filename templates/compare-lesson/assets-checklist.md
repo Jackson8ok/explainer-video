@@ -7,7 +7,7 @@
 |---|------|--------------------|-------------|------|------------------|------|
 | 1 | 配音 | `audio/narration.wav` + `words.json` + `timings.json` | edge-tts | 内部 demo | [ ] | `python scripts/tts.py --engine edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish`（断网走 `--engine sapi`） |
 | 2 | BGM | `audio/bgm.wav` | 合成 | 自制 | [ ] | 长度要盖到「旁白总长 + 片尾 2.4s」；不够长用 `make_sample.synth_bgm(<秒>, "public/audio/bgm.wav")` 重生成 |
-| 3 | 音效 | `audio/sfx/lib/*.ogg`（+ 合成兜底 `audio/sfx/*.wav`） | GitHub `Barty-Bart/motion-graphics` → `skills/sound-effects/sfx/`（Freesound / Kenney 原素材） | CC0 1.0（免署名） | [ ] | 12 件 CC0 库 + 3 件合成兜底；来源 / 授权 / RMS 见 `public/ASSETS.md` §1.1；模板已内置 `%% sfx`（pop / whoosh / hit / confirm） |
+| 3 | 音效 | `audio/sfx/lib/*.ogg`（+ 合成兜底 `audio/sfx/*.wav`） | GitHub `Barty-Bart/motion-graphics` → `skills/sound-effects/sfx/`（Freesound / Kenney 原素材） | CC0 1.0（免署名） | [ ] | 18 件 CC0 库 + 3 件合成兜底；来源 / 授权 / RMS 见 `public/ASSETS.md` §1.1；模板已内置 `%% sfx`（pop / whoosh / hit / confirm） |
 | 4 | 图表数据 | `templates/compare-lesson/data.json` 的 `chart` | 自填 | — | — | 示意分 / 实测值都行，**必须**在 `chart._source` 写明来源 / 口径 / 日期（「示意数据」要标出来） |
 | 5 | 关键数字 | `data.json` 的 `highlight` | 自填 | — | — | 数字与图表口径一致；`label` 里重复口径（如「· 示意数据」） |
 | 6 | 风格包 | `vars.json` 的 `style` + `styles/<id>/style.json` | 本仓库 | 自制 | — | `flat-vector`（米白扁平）/ `hand-drawn`（纸感手绘）/ `learned-flat`（暖米平涂）/ `default`（深空科技） |

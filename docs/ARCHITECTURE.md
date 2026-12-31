@@ -15,7 +15,7 @@ public/storyboard.json  (meta + scenes[]: camera / punches / transition / elemen
         ├─ public/audio/timings.json   每个场景实测起止 → 场景对齐
         ├─ public/audio/bgm.wav        背景音乐（首尾淡入淡出 + 说话时自动压低约 40%）
         ├─ public/audio/sfx/*.wav      场景内音效·合成兜底（whoosh / pop / hit）
-        ├─ public/audio/sfx/lib/*.ogg  场景内音效·CC0 实录音库 12 件（v5.4+，来源见 ASSETS.md §1.1）
+        ├─ public/audio/sfx/lib/*.ogg  场景内音效·CC0 实录音库 18 件（v5.4+ 12 件 + v5.6 foley 6 件，来源见 ASSETS.md §1.1）
         ├─ public/images/*.jpg         场景图 / 配图（Image、PhotoCard、WebShot、Magnifier 用）
         ├─ public/clips/*.mp4          视频空镜（BRoll 用，静音、OffthreadVideo 逐帧取画面）
         └─ public/host/*               主持人素材（占位插画，可换成真人图片或口播视频）

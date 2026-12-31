@@ -18,12 +18,23 @@ src/components/*.tsx     只读 token（颜色 / 圆角 / 阴影 / 字体 / 发�
 
 ## 现有风格包
 
-| id | 名称 | 气质 | 默认转场 |
-| --- | --- | --- | --- |
-| `default` | 深空科技 Midnight Tech | 深蓝渐变底 + 暖橙强调 + 玻璃卡片 + 柔光，财经 / 科技解说 | cut 0.55s |
-| `flat-vector` | 扁平矢量 Flat Vector | 米白底 + 高饱和色块 + 深色描边 + 硬投影，无发光无渐变，扁平 MG / 波普 | wipe 0.35s |
-| `hand-drawn` | 手绘纸感 Hand-drawn Paper | 米黄纸底 + 墨线描边 + 楷体 + 点阵手账底纹 + 彩铅色强调，线稿 / 纸感科普 | fade 0.4s |
-| `learned-flat` | 扁平矢量·学习版 Flat Vector (learned) | **自动学出的草案示例（已目检精修）**：`style_learn.py` 从扁平矢量样张视频离线拉片生成（v5.3 Step ② 自检闭环），再经一轮会话内多模态目检精修补齐未推断字段，详见 `styles/learned-flat/report.md` | wipe 0.35s（离线未推断，精修补上） |
+<!-- catalog:begin （由 scripts/build-catalog.mjs --write 生成，勿手改） -->
+| id | 名称 | 气质 | 默认转场 | 参考 |
+| --- | --- | --- | --- | --- |
+| `default` | 深空科技 · Midnight Tech | 深蓝渐变底 + 暖橙强调色 + 玻璃卡片与柔光 | cut 0.55s | [STYLE.md](default/STYLE.md) · [参考帧](default/reference.jpg) |
+| `flat-vector` | 扁平矢量 · Flat Vector | 米白底 + 高饱和色块 + 深色描边与硬投影，无发光无渐变 | wipe 0.35s | [STYLE.md](flat-vector/STYLE.md) · [参考帧](flat-vector/reference.jpg) |
+| `hand-drawn` | 手绘纸感 · Hand-drawn Paper | 米黄纸底 + 钢笔墨线描边 + 楷体 + 点阵手账底纹，彩铅色强调 | fade 0.4s | [STYLE.md](hand-drawn/STYLE.md) · [参考帧](hand-drawn/reference.jpg) |
+| `learned-flat` | 扁平矢量·学习版 · Flat Vector (learned) | 由 style_learn.py 从扁平矢量样张（swatch_flat-vector_16x9_draft.mp4）离线拉片自动学出，再做一轮多模态目检精修（补 2px 描边、6px 硬投影、圆角、caption 硬投影、wipe 0.35s 转场、色板顺序） | wipe 0.35s | [STYLE.md](learned-flat/STYLE.md) · [参考帧](learned-flat/reference.jpg) |
+
+| id | 底 `bg1` | 主字 `ink` | 强调 `accent` | 次强调 `cyan` | 图表色板 `chart.palette` |
+| --- | --- | --- | --- | --- | --- |
+| `default` | `#0e1a2b` | `#f2f7fa` | `#ff9f45` | `#5bc8d6` | `#ff9f45` `#5bc8d6` `#8f83ff` `#4ade80` `#f87171` |
+| `flat-vector` | `#f2ead8` | `#1b2130` | `#ff5a5f` | `#2ec4b6` | `#ff5a5f` `#2ec4b6` `#ffc93c` `#6c5ce7` `#3a86ff` `#1b2130` |
+| `hand-drawn` | `#f3ecdb` | `#2b2a28` | `#d1495b` | `#2a6f97` | `#d1495b` `#2a6f97` `#3a7d44` `#e09f3e` `#7b5ea7` |
+| `learned-flat` | `#f1e9d8` | `#191719` | `#f95f69` | `#3cc8b8` | `#f95f69` `#3cc8b8` `#fccb3c` `#7361e2` `#3b85fc` `#3f9e63` |
+<!-- catalog:end -->
+
+每个包是三件套：`style.json`（token 唯一真源）+ `STYLE.md`（艺术简报：色板表 / 字号字重 / 版式与画面密度 / 镜头语气 / 适用题材）+ `reference.jpg`（`script/style-swatch.md` 同一帧的参考静帧，t=9.6s CompareCard，四包同脚本同帧对照）。上表由 `node scripts/build-catalog.mjs --write` 从各包 `style.json` 生成（新增 / 改名 / 改描述后跑一次），CI 的 `--check` 会在不同步时失败。
 
 样张：`script/style-swatch.md`（同一份脚本、同一套组件，只改 `style:` 一行出三种视觉）。
 `learned-flat` 用同一份样张重渲的对比图见 `outputs/explainer-video_拉片学风格对比_16x9.png`（下排 = 精修版）。
@@ -70,9 +81,11 @@ v5.2 的**系列包装层** `src/components/SeriesOverlay.tsx`（片头标 / 右
 ## 新增一个风格包
 
 1. `mkdir styles/<id>`，写 `styles/<id>/style.json`（只写与 default 不同的字段即可，`id` 必填，`name` 建议写）。
-2. 选题稿 front matter 写 `style: <id>`，`node scripts/compile.mjs script/xxx.md --check` 看摘要里的「风格 xx (id)」。
-3. 想快速预览，可复制 `script/style-swatch.md` 改一行 `style:` 渲一支 ≤20s 草稿。
-4. 校验规则：`transition.default` 必须在转场枚举里；JSON 必须合法；否则 compile 直接报错并列出可选风格。
+2. 补齐三件套的另外两件：`styles/<id>/STYLE.md`（艺术简报，章节照 `styles/default/STYLE.md`：一句话气质 / 色板表 / 字体与字号 / 版式与画面密度 / 镜头语气 / 适用题材）+ `styles/<id>/reference.jpg`（复制 `script/style-swatch.md` 改一行 `style: <id>` 渲草稿，取 t=9.6s 的 CompareCard 帧）。
+3. `node scripts/build-catalog.mjs --write` 刷新 `styles/README.md` 的目录表（`--check` 校验是否同步，CI 会跑）。
+4. 选题稿 front matter 写 `style: <id>`，`node scripts/compile.mjs script/xxx.md --check` 看摘要里的「风格 xx (id)」。
+5. 想快速预览，可复制 `script/style-swatch.md` 改一行 `style:` 渲一支 ≤20s 草稿。
+6. 校验规则：`transition.default` 必须在转场枚举里；JSON 必须合法；否则 compile 直接报错并列出可选风格。
 
 ## 拉片学风格（`scripts/style_learn.py`，v5.3 Step ② 离线版）
 

@@ -8,10 +8,10 @@
   public/audio/narration.wav    拼接后的整条旁白(场景间留 0.45s 停顿)
   public/audio/words.json       近似词级时间戳(按字符权重均分; 有 WhisperX 时用 scripts/align.py 替换)
   public/audio/timings.json     每个场景的实测 start / dur
-  public/audio/bgm.wav          简单和弦氛围 BGM(numpy 合成)
+  public/audio/bgm.wav          和弦氛围 BGM(numpy 合成; BGM_BED=editorial|minimal|cyber|warm, 默认 editorial, 见 scripts/bgm_synth.py)
   public/audio/sfx/*.wav        pop / whoosh / hit 三个提示音
 
-用法: python scripts/make_sample.py [script/xxx.md]   (默认 script/sample.md; SAPI_RATE=1..10 调语速, 默认 1)
+用法: python scripts/make_sample.py [script/xxx.md]   (默认 script/sample.md; SAPI_RATE=1..10 调语速, 默认 1; BGM_BED 选 BGM bed)
 """
 import json
 import os
@@ -24,6 +24,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+from bgm_synth import DEFAULT_BED, synth_bgm  # noqa: E402  (v5.6 抽到 scripts/bgm_synth.py)
+
 SCRIPT_MD = (
     os.path.abspath(sys.argv[1])
     if len(sys.argv) > 1
@@ -173,48 +177,6 @@ def build_words(scenes):
     return words
 
 
-def synth_bgm(total_sec, out_path):
-    import numpy as np
-
-    sr = 44100
-    n = int(total_sec * sr)
-    sig = np.zeros(n)
-    chords = [
-        (220.00, 261.63, 329.63),  # Am
-        (174.61, 220.00, 261.63),  # F
-        (196.00, 246.94, 293.66),  # G
-        (130.81, 164.81, 196.00),  # C
-    ]
-    seg = 4.0
-    tt = np.arange(int(seg * sr)) / sr
-    env = np.minimum(1.0, tt / 0.5) * np.minimum(1.0, (seg - tt) / 0.6)
-    for k in range(int(np.ceil(total_sec / seg)) + 1):
-        f1, f2, f3 = chords[k % 4]
-        v = (
-            0.34 * np.sin(2 * np.pi * f1 * tt)
-            + 0.28 * np.sin(2 * np.pi * f2 * tt + 0.6)
-            + 0.24 * np.sin(2 * np.pi * f3 * tt + 1.1)
-            + 0.22 * np.sin(2 * np.pi * (f1 / 2) * tt)
-        ) * env
-        a = int(k * seg * sr)
-        b = min(n, a + len(v))
-        if a >= n:
-            break
-        sig[a:b] += v[: b - a]
-    sig = np.tanh(sig * 0.55)
-    peak = np.max(np.abs(sig)) or 1.0
-    sig = sig / peak * 0.5
-    d = int(0.008 * sr)  # Haas: 右声道延迟 8ms 做一点立体声宽度
-    right = np.concatenate([np.zeros(d), sig])[:n]
-    st = np.stack([sig, right], axis=1)
-    pcm = (st * 32767).astype(np.int16)
-    with wave.open(out_path, "wb") as w:
-        w.setnchannels(2)
-        w.setsampwidth(2)
-        w.setframerate(sr)
-        w.writeframes(pcm.tobytes())
-
-
 def synth_sfx():
     import numpy as np
 
@@ -263,10 +225,11 @@ def main():
     with open(os.path.join(AUD, "words.json"), "w", encoding="utf-8") as f:
         json.dump(words, f, ensure_ascii=False, indent=1)
 
-    synth_bgm(total, os.path.join(AUD, "bgm.wav"))
+    bed = os.environ.get("BGM_BED", DEFAULT_BED) or DEFAULT_BED
+    synth_bgm(total, os.path.join(AUD, "bgm.wav"), bed=bed)
     synth_sfx()
 
-    print("总时长 %.2fs, words %d 个" % (total, len(words)))
+    print("总时长 %.2fs, words %d 个, BGM bed=%s" % (total, len(words), bed))
     for sid, t in timings.items():
         print("  %s  start=%.2fs  dur=%.2fs  (speech %.2fs)" % (sid, t["start"], t["dur"], t["speech"]))
     print("输出:", os.path.relpath(AUD, ROOT))

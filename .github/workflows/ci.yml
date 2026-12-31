@@ -23,6 +23,8 @@ jobs:
           node scripts/compile.mjs script/v3-showcase.md out/ci/v3-showcase.json --check
           node scripts/compile.mjs templates/data-lesson/script.template.md out/ci/tpl-data.json --check
           node scripts/compile.mjs templates/compare-lesson/script.template.md out/ci/tpl-cmp.json --check
+      - name: catalog --check (styles/README.md)
+        run: node scripts/build-catalog.mjs --check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

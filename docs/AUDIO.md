@@ -50,10 +50,30 @@ BGM 不在这条链里：它由 Remotion 按 front-matter 的 `bgmVolume`（默�
 `--polish` 里的 `loudnorm(I=-16)` 只是旁白单轨的前置处理，最终以成片实测为准。平台要求更低码率可
 `ffmpeg -i in.mp4 -c:v copy -c:a aac -b:a 192k out.mp4`。
 
+## BGM 素材：`scripts/bgm_synth.py` 的 4 种 bed（v5.6）
+
+`public/audio/bgm.wav` 是程序合成（numpy）的和弦氛围 bed。v5.6 把合成器抽到 `scripts/bgm_synth.py` 并参数化出 4 种 bed，用 `scripts/make_bgm.py` 单独生成，或用环境变量 `BGM_BED` 让 `make_sample.py` 选：
+
+| bed | 气质 | 结构 |
+|---|---|---|
+| `editorial`（默认） | 沉稳 · 财经 / 科技解说 | Am–F–G–C 长音 pad，4s 一段；**与 v1–v5 的 `bgm.wav` 逐字节一致** |
+| `minimal` | 极简 · 观点 / 清单 | A2–F2–C3–G2 根音 drone（6s 一段）+ 每 1.5s 一颗五声音阶拨弦 |
+| `cyber` | 赛博 · 产品 / 硬核科技 | 100 BPM 八分音符琶音 + 根音 sub bass，4.8s 一段 |
+| `warm` | 暖色 · 科普 / 故事 | Cmaj–Am7–Fmaj7–G 七和弦 pad（5s 一段）+ 0.25Hz 轻颤音 + 气声底噪 |
+
+```bash
+python scripts/make_bgm.py --list                              # 列 bed
+python scripts/make_bgm.py minimal 27.5 out/minimal_bgm.wav   # 生成任意长度的独立 BGM（不碰 public/audio）
+cp out/minimal_bgm.wav public/audio/bgm.wav                   # 换 bed 的最简单办法（先备份原文件）
+BGM_BED=cyber python scripts/make_sample.py script/v3-showcase.md   # 或：离线兜底重跑时用环境变量选 bed
+```
+
+bed 只换音色 / 律动，不动混音：`bgmVolume`（默认 0.16）与上面的闪避链照旧。`make_sample.synth_bgm` 现在是 `bgm_synth.synth_bgm` 的再导出（`synth_bgm(total_sec, out_path, bed="editorial")`，旧调用不变）。
+
 ## 音效（SFX）
 
 - `%% sfx | at=<秒> | file=<public 下相对路径> | volume=<0~1>`（DSL 语法见 [DSL.md](DSL.md)）；`series.endSfx` 给片尾题卡配入场音。
-- 两套文件：`public/audio/sfx/{whoosh,pop,hit}.wav` 合成兜底 3 件 + `public/audio/sfx/lib/*.ogg` **CC0 实录音库 12 件**（pop / pop-soft / pop-in / whoosh / whoosh-alt / hit / hit-light / confirm / bell / tick / click / riser，来源与授权见 `public/ASSETS.md` §1.1）。
+- 两套文件：`public/audio/sfx/{whoosh,pop,hit}.wav` 合成兜底 3 件 + `public/audio/sfx/lib/*.ogg` **CC0 实录音库 18 件**（pop / pop-soft / pop-in / whoosh / whoosh-alt / hit / hit-light / confirm / bell / tick / click / riser 12 件 + v5.6 foley 6 件：keyboard / data / blip / swipe / scroll / stamp，来源与授权见 `public/ASSETS.md` §1.1）。
 - `lib/` 里真实录音的响度差别很大（`hit.ogg` 比旧合成 `hit.wav` 响约 10 dB、`confirm.ogg` 是 0.5s 持续音）——换 `lib/` 时要按 `public/ASSETS.md` §1.1 的对照表调 `volume`；`at=` 按帧取整，起音会比标称早 15–40ms。
 
 ## 离线兜底：`scripts/make_sample.py`

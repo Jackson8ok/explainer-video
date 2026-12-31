@@ -15,16 +15,18 @@
 ```bash
 npm run typecheck                                   # tsc --noEmit
 node scripts/compile.mjs script/v3-showcase.md out/x.json --check   # 应 0 错 0 警
+node scripts/build-catalog.mjs --check              # styles/README.md 目录表与 style.json 一致
 node scripts/render.mjs --comp ExplainerVideo16x9 --out out/draft.mp4 --draft --no-loudnorm   # 草稿（可选，慢）
+node scripts/film.mjs script/v3-showcase.md --draft --poster --webp   # 或一命令成片：compile → render → QA → 封面 / 动图
 ```
 
 ## PR 最小验证（每个 PR 必过）
 
 1. `node scripts/compile.mjs <改过的稿>.md out/x.json --check` → 0 错 0 警
 2. `npx tsc --noEmit`（= `npm run typecheck`）→ 通过
-3. 改了画面 / 稿子：渲草稿（`--draft --no-loudnorm`）抽帧或拼图目检 + 跑 `python scripts/frame_qa.py <草稿.mp4>`（或渲时加 `--qa`）→ PASS（空白帧 / 冻结帧体检，退出码 0）；改了音频链路：给出现象/数值对照（`ffprobe` / `ebur128` / 差分脚本输出任选）
+3. 改了画面 / 稿子：渲草稿（`--draft --no-loudnorm`）抽帧或拼图目检 + 跑 `python scripts/frame_qa.py <草稿.mp4>`（或渲时加 `--qa`）→ PASS（空白帧 / 冻结帧体检，退出码 0）；改了音频链路：给出现象/数值对照（`ffprobe` / `ebur128` / 差分脚本输出任选）。动到 `styles/` 的 `style.json` / `STYLE.md` / `reference.jpg`：跑 `node scripts/build-catalog.mjs --write` 并提交 `styles/README.md` 的更新。
 
-CI 会跑（ubuntu）：`npm ci` → `npm run typecheck` → 三条自带稿的 `--check`（`script/v3-showcase.md` + `templates/data-lesson` + `templates/compare-lesson`）→ `python -m py_compile scripts/*.py`。**CI 不跑渲染**（太慢），渲染验证请在 PR 里附结果。
+CI 会跑（ubuntu）：`npm ci` → `npm run typecheck` → 三条自带稿的 `--check`（`script/v3-showcase.md` + `templates/data-lesson` + `templates/compare-lesson`）→ `node scripts/build-catalog.mjs --check` → `python -m py_compile scripts/*.py`。**CI 不跑渲染**（太慢），渲染验证请在 PR 里附结果。
 
 Windows 本地可另跑 `node scripts/auto_compile.mjs --selftest`（离线自测：内置短稿 + 2 条 canned 回复，会真实跑一遍 `make_sample.py` 的 SAPI 配音后自动还原 `public/audio` 与 storyboard）——它依赖 Windows 中文语音，不在 CI 里。
 

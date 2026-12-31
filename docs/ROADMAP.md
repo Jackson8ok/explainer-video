@@ -9,6 +9,7 @@
 - **更多栏目模板**：现有 `data-lesson`（数据课）与 `compare-lesson`（对比课）；欢迎新结构（时间线 / 步骤拆解 / 术语轰炸…）。
 - **其余样张脚本换 CC0 音效库并重渲**：`style-swatch` / `swatch-series` / `tpl-demo` 脚本层已补 `%% sfx` 但仍指向合成三件 `audio/sfx/*.wav`，换 `lib/` 重渲。
 - **更多风格包 / 拉片精修**：`styles/` 目前 default / flat-vector / hand-drawn / learned-flat；`style_learn.py` 未推断字段（fontFamily / radius / border / shadow / transition）靠人工或 VLM 精修。
+- **MCP 工具扩展**：`mcp/server.mjs` 目前 4 个只读工具（compile_check / render_plan / list_templates / list_styles）；可加 `film`（跑成片并回报进度）或 `frame_qa` 之类的工具。
 - **测试与 CI 增强**：`--check` 已有，但 `src/` 组件级自动化视觉回归（固定帧金标准图）还没有。
 
 ## 需要外部依赖（key / 服务 / 素材）

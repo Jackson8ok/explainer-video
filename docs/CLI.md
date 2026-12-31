@@ -13,6 +13,21 @@ Node.js ≥ 18（实测 v24）、Python 3.9+（音频脚本用）、ffmpeg（解
 ```bash
 npm install                 # 安装 Remotion 4 / React 19 / ECharts 6 / zod 4
 
+# —— 一命令成片（v5.6）：compile --check →（可选 --tts）→ render → 抽帧 QA → 封面 PNG / 动图 WebP ——
+node scripts/film.mjs script/v3-showcase.md --draft --poster --webp          # 草稿（960×540）+ 封面 + 动图
+node scripts/film.mjs script/v3-showcase.md --final --aspect all             # 三画幅正片（1080p + 增量 + 响度归一）
+node scripts/film.mjs script/x.md --draft --aspect all --dry-run            # 只打印将执行的命令与产物路径
+#    产物默认落 out/film/<slug>/；--copy-to <dir> 把成片 / QA 报告 / 封面 / 动图拷过去（详见下文「一命令成片」一节）
+#    跑完自动把 public/storyboard.json 还原为运行前那份（compile / tts 会覆盖它）
+
+# —— BGM bed（v5.6）：4 种可换 bed（editorial / minimal / cyber / warm），单独合成一条 bgm.wav ——
+python scripts/make_bgm.py --list
+python scripts/make_bgm.py minimal 43.14 out/minimal_bgm.wav      # 不跑 TTS、不碰 public/audio
+#    make_sample.py 走 BGM_BED=minimal python scripts/make_sample.py script/x.md ；默认 editorial 与旧版逐字节一致
+
+# —— 风格包目录表（v5.6）：从 styles/*/style.json 生成 styles/README.md 里的目录 / 色板两表 ——
+node scripts/build-catalog.mjs --write     # 重写 markers 之间内容；--check 只校验（CI 用，退出码 1 = 不一致）
+
 # —— 音频（可选：仓库已带生成好的样例音频，改了口播稿才需要重跑）——
 pip install edge-tts
 python scripts/make_audio_edge.py --voice zh-CN-XiaoxiaoNeural --rate +4% --polish   # 推荐：神经语音，活人感强
@@ -186,6 +201,93 @@ npm run qa -- out/draft_16x9.mp4
 阈值按本仓库 29 支真实草稿 + 成片标定（极值与合成反例见 [VERIFICATION](VERIFICATION.md) §3）：深色片暗场最低 std 4.36、maxDiff 最低 5.66、
 相邻对差最低 0.69 → 默认阈值留 1.4–4.7 倍余量。**没沿用上游 readcheck 的 4.5 空白阈值**——它会把我们深色风格包的正常暗场
 （片头只有一条字幕）误判成空白。`--json` 报告含每帧 mean/std、每对 diff 与 issues 列表，便于 PR 里贴结果。
+
+## 一命令成片：`scripts/film.mjs`（v5.6）
+
+把「稿子 → 成片 + 封面」串成一条命令：
+
+```bash
+node scripts/film.mjs script/v3-showcase.md --draft --poster --webp
+node scripts/film.mjs script/v3-showcase.md --final --aspect all --incremental
+node scripts/film.mjs script/sample.md --draft --tts edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish
+node scripts/film.mjs script/x.md --draft --aspect all --out-dir out/film/x --copy-to out/_v56/film_copy
+node scripts/film.mjs script/x.md --draft --dry-run        # 只打印每步要执行的命令，不跑
+```
+
+```
+compile --check ─▶（可选 tts + 再 compile）─▶ render（逐画幅，串联）─▶ frame_qa ─▶ poster PNG / 动图 WebP ─▶ copy-to
+     └────────────── 结束时把 public/storyboard.json 还原为运行前的那份（md5 不变）──────────────┘
+```
+
+| 参数 | 说明 |
+|---|---|
+| `<script.md>` | 要成片的稿子（位置参数，必填）；`--slug` 可覆盖产物前缀（默认 = 稿子文件名去扩展名） |
+| `--draft` / `--final` | 草稿（默认，960×540 / crf 30 / veryfast / 不加响度归一）或正片（1080p + 增量 + 响度归一） |
+| `--aspect 16:9｜9:16｜1:1｜all` | 默认 `16:9`；`all` 一次三画幅（`16x9` 这类写法也认）。第 2 个画幅起自动带 `--no-bundle`（同一份 `public/`） |
+| `--out-dir <dir>` | 产物目录，默认 `out/film/<slug>/`；成片名 `<slug>_<16x9|9x16|1x1>[_draft].mp4` |
+| `--tts [edge|sapi]` | 先配音再重算时间轴（`--voice` / `--rate` / `--pitch` / `--proxy` / `--polish` 透传 `tts.py`）；**会覆盖 `public/audio`**，只对当前稿用 |
+| `--incremental` | 正片默认带，草稿可选透传 `render.mjs` |
+| `--poster [--poster-at 秒]` | 从第一个非片尾场抽 1 帧 PNG（默认 t = 该场起点 + min(1.6, 时长/2)） |
+| `--webp` | 前 5 秒动图 WebP（480 宽 / 12fps / `libwebp_anim -loop 0`） |
+| `--copy-to <dir>` | 跑完把成片 / QA 报告 / 封面 / 动图拷到这里 |
+| `--no-qa` / `--concurrency N` / `--dry-run` / `--help` | 跳过抽帧 QA / 透传 `render.mjs --concurrency` / 只打印 / 用法 |
+
+流程细节：① `compile.mjs <script> public/storyboard.json --check`（先快照原 storyboard 字节，`finally` 里还原）；
+② 可选 `python scripts/tts.py --engine …` + 再 compile 一次；③ 每个画幅串行 `render.mjs --comp ExplainerVideo… --out …`（`--draft` 时带 `--draft --no-loudnorm`），
+第 2 个画幅起 `--no-bundle`；④ `frame_qa.py <outs…> --json <out-dir>/<slug>.qa.json`；⑤ ffmpeg 抽封面 / 动图；
+⑥ 打印产物大小表（`--copy-to` 时顺带拷贝）。任一步失败即以对应退出码中断（用法错误 2）。
+
+> 注意：`film.mjs` 直接写 `public/storyboard.json`（渲染读它）——渲染期间别同时改 `src/` 或 `public/`；跑完 storyboard 自动还原，但 `--tts` 改过的 `public/audio` 不会还原。
+
+## 风格包目录表：`scripts/build-catalog.mjs`（v5.6）
+
+`styles/README.md` 里的「目录」和「色板」两张表由 `styles/*/style.json` 生成，块标记：
+
+```
+<!-- catalog:begin （由 scripts/build-catalog.mjs --write 生成，勿手改） -->
+…生成的表格…
+<!-- catalog:end -->
+```
+
+```bash
+node scripts/build-catalog.mjs            # 打印生成的表格（stdout）
+node scripts/build-catalog.mjs --write    # 重写 styles/README.md 标记之间的内容
+node scripts/build-catalog.mjs --check    # 只校验（CI 用；不一致 → 退出码 1）
+```
+
+- 目录表列：`id | 名称 | 气质 | 默认转场 | 参考`（`STYLE.md` 是否存在 + `reference.jpg` 链接）；色板表列：`bg1 | ink | accent | cyan | chart.palette`。
+- 「气质」取 `style.json` 的 `desc` 里 `——` 之前那段；`default` 排第一，其余按 `localeCompare`。
+- 新增 / 修改风格包（`style.json` / `STYLE.md` / `reference.jpg` 三件套）后跑 `--write` 再提交；CI 会跑 `--check`。
+
+## BGM 素材：`scripts/make_bgm.py` + `scripts/bgm_synth.py`（v5.6）
+
+BGM 合成为 4 种可换 bed（`bgm_synth.py` 的 `BEDS`，全部纯 Python 合成、无外部素材）：
+
+| bed | 气质 | 做法（43s 实测：主频 / 能量重心） |
+|---|---|---|
+| `editorial`（默认） | Am–F–G–C 长音 pad，4s/段 | 与 v1–v5 的 `bgm.wav` **逐字节一致**（同一段代码原样搬入 `_bed_editorial`） |
+| `minimal` | 根音 drone 6s/段 + 五声音阶稀疏拨弦 | 更空、更缓（envCV 0.51） |
+| `cyber` | 100 BPM 八分音符琶音 + sub bass，4.8s/段 | 更「电子」，中频琶音占比拉到 20% |
+| `warm` | 大调七和弦 pad 5s/段 + 轻颤音 + 气声 | 更暗更暖（主频 142Hz，<200Hz 占 89%） |
+
+```bash
+python scripts/make_bgm.py --list
+python scripts/make_bgm.py <bed> <seconds> <out.wav>      # 如 python scripts/make_bgm.py cyber 49.41 out/cyber_bgm.wav
+BGM_BED=minimal python scripts/make_sample.py script/x.md # 整条链路（make_sample）换 bed；默认 editorial
+```
+
+`make_sample.py` 仍导出 `synth_bgm(total_sec, out_path, bed="editorial")`（旧调用方式兼容）。详见 [AUDIO.md](AUDIO.md)。
+
+## MCP 薄封装：`mcp/server.mjs`（v5.6，可选）
+
+零依赖 stdio JSON-RPC 2.0 服务（换行分隔），给编码 Agent（Claude Code / Cursor / Codex）暴露 4 个只读工具：
+`compile_check`（DSL 文本或路径 → 跑 `compile --check` 返回结论）、`render_plan`（`--plan` 各段帧区间 / 缓存命中）、
+`list_templates`、`list_styles`。协议 `initialize` / `ping` / `tools/list` / `tools/call`（2024-11-05 → 2025-06-18）。
+**不暴露渲染**（太慢）：成片走 `film.mjs`。配置与冒烟命令见 [mcp/README.md](../mcp/README.md)。
+
+```bash
+node mcp/server.mjs          # 自己就是 server；客户端配置里写 command=node, args=[<绝对路径>/mcp/server.mjs]
+```
 
 ## 换成自己的音频
 

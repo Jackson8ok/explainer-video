@@ -15,6 +15,9 @@
     "auto": "node scripts/auto_compile.mjs",
     "loudnorm": "python scripts/loudnorm.py",
     "qa": "python scripts/frame_qa.py",
+    "film": "node scripts/film.mjs",
+    "catalog": "node scripts/build-catalog.mjs --write",
+    "catalog:check": "node scripts/build-catalog.mjs --check",
     "audio": "python scripts/make_sample.py",
     "audio:edge": "python scripts/make_audio_edge.py",
     "typecheck": "tsc --noEmit"

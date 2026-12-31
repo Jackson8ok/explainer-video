@@ -2,6 +2,8 @@
 
 **文本驱动的知识解释视频流水线** — 把一段带标注的口播稿（Markdown DSL）编译成分镜 JSON，再由 Remotion 逐帧渲染成 16:9 / 9:16 / 1:1 成片。
 
+[简体中文](README.md) · [English](README.en.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A518-339933)](package.json)
 [![Remotion](https://img.shields.io/badge/Remotion-4.0.550-0b84f3)](https://www.remotion.dev/)
@@ -24,17 +26,20 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 - **三画幅**：`ExplainerVideo16x9` / `ExplainerVideo9x16` / `ExplainerVideo1x1` 读同一份 storyboard，组件按 `useLayout()` 自适应。
 - **18 个画面组件**：标题卡 / 大数字 / 名词卡 / 折线图 / ECharts / 对比卡 / 拍立得 / 主持人 / 标注圈 / 聚光灯 / 关键词砸屏 / 数字冲击 / 放大镜 / 网页截图窗 / 视频空镜 …
 - **栏目模板**：`templates/data-lesson`（数据课）、`templates/compare-lesson`（对比课）——换一张 `data.json` 出一期新片。
-- **风格包**：`styles/<id>/style.json`（深空科技 / 扁平矢量 / 手绘纸感 / 拉片学出的示例），front matter 一行 `style:` 整包切换；`scripts/style_learn.py` 可离线从参考视频学出一套草案。
+- **风格包三件套**：`styles/<id>/` = `style.json`（token 唯一真源）+ `STYLE.md`（艺术简报：色板表 / 字号字重 / 版式与画面密度 / 镜头语气 / 适用题材）+ `reference.jpg`（同帧参考静帧）；四包：深空科技 / 扁平矢量 / 手绘纸感 / 拉片学出的示例，front matter 一行 `style:` 整包切换；`scripts/style_learn.py` 可离线从参考视频学出一套草案；`scripts/build-catalog.mjs` 从 `style.json` 生成 `styles/README.md` 目录表（CI `--check`）。
 - **编译期静态检查** `--check`（缺素材 / `on=` 未命中 / 越界 / overlay 遮挡估算 / option JSON…）+ 切点建议 `--suggest-cuts` + 自动回填 `--auto-cuts`。
-- **渲染编排** `render.mjs`：草稿 / 正片、场景级增量缓存（改 1 场只重渲本场 + 下一场）、拼接、响度归一。
-- **声音**：edge-tts 神经语音（WordBoundary 真词级时间戳）/ 离线 SAPI 兜底 / `tts.py` 多引擎入口；BGM 自动闪避；CC0 实录音效库 12 件。
+- **渲染编排** `render.mjs`：草稿 / 正片、场景级增量缓存（改 1 场只重渲本场 + 下一场）、拼接、响度归一；渲完 `--qa` 自动抽帧体检。
+- **一命令成片** `scripts/film.mjs`：`node scripts/film.mjs script/x.md [--draft|--final] [--aspect 16:9|9:16|1:1|all] [--poster] [--webp]` 串起 compile --check →（可选 `--tts`）→ render → frame_qa → 封面 PNG / 动图 WebP，`--aspect all` 一次出三画幅。
+- **声音**：edge-tts 神经语音（WordBoundary 真词级时间戳）/ 离线 SAPI 兜底 / `tts.py` 多引擎入口；BGM 自动闪避 + 4 种可换 bed（editorial / minimal / cyber / warm，`scripts/make_bgm.py`）；CC0 实录音效库 18 件（含 v5.6 foley：keyboard / data / blip / swipe / scroll / stamp）。
+- **MCP 薄封装**（可选）：`mcp/server.mjs` 零依赖 stdio，给编码 Agent 暴露 `compile_check` / `render_plan` / `list_templates` / `list_styles`（见 [mcp/README.md](mcp/README.md)）。
 - **LLM 闭环**（可选）：`scripts/auto_compile.mjs` 把普通口播稿 → DSL → 配音 → `--check` 失败回灌重试（`--selftest` 离线可验）。
 
 | 对比课模板（49.4s · 16:9） | 短版（19.2s · 三比例） | 风格包三连 |
 |---|---|---|
 | ![](docs/assets/preview-compare-lesson.png) | ![](docs/assets/preview-compare-lesson-short.png) | ![](docs/assets/preview-style-swatch.png) |
 
-> 更多预览：`docs/assets/preview-styles-series.png`（浅色包 × 系列包装 / 方版）、`docs/assets/preview-style-learn.png`（拉片学风格对照）。
+> 更多预览：`docs/assets/preview-styles-series.png`（浅色包 × 系列包装 / 方版）、`docs/assets/preview-style-learn.png`（拉片学风格对照）；
+> 静态图库页见 [docs/index.html](docs/index.html)（GitHub Pages：拼图 + 风格包参考帧 + 草稿视频入口）。
 > 完整草稿视频（对比课 16:9 / 9:16 / 1:1 + 短版三支）见 GitHub Releases。
 
 ## 仓库自带样例稿
@@ -56,6 +61,10 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 
 ```bash
 npm install
+
+# 0) 一条命令成片：compile --check → render → 抽帧 QA → 封面 PNG + 动图 WebP
+#    （--aspect all 一次三画幅；--tts edge 先配音再重算时间轴；--final 出正片）
+node scripts/film.mjs script/v3-showcase.md --draft --poster --webp
 
 # 1) 编译 DSL → 分镜（--check 做静态检查，0 错 0 警再往下）
 node scripts/compile.mjs script/v3-showcase.md out/x.json --check
@@ -92,13 +101,14 @@ node scripts/compile.mjs templates/compare-lesson/script.template.md out/_tpl2/s
 explainer-video/
 ├─ script/            样例稿与实渲稿（DSL v2 Markdown；sub 目录 = 模板实例 / 样张）
 ├─ src/               Remotion 工程：3 个 Composition、18 个组件、主题 / 版式 / 镜头 / 转场
-├─ scripts/           compile.mjs（编译）· render.mjs（渲染编排）· 音频 / 响度 / 素材 / 拉片 脚本
+├─ scripts/           compile.mjs（编译）· render.mjs（渲染编排）· film.mjs（一命令成片）· bgm_synth.py / make_bgm.py（BGM bed）· build-catalog.mjs（风格包目录）· 音频 / 响度 / 素材 / 拉片 / 抽帧 QA 脚本
 ├─ public/            storyboard.json、素材（images / clips / host / audio）+ ASSETS.md 授权清单
-├─ styles/            风格包（default / flat-vector / hand-drawn / learned-flat）+ README
+├─ styles/            风格包（default / flat-vector / hand-drawn / learned-flat；每包 = style.json + STYLE.md + reference.jpg）+ README
 ├─ templates/         栏目模板：data-lesson（数据课）/ compare-lesson（对比课）
+├─ mcp/               MCP 薄封装：零依赖 stdio server（compile_check / render_plan / list_templates / list_styles）
 ├─ prompts/           让 LLM 写 DSL 的 system prompt（compile.md）
-├─ docs/              DSL / CLI / 模板 / 音频 / 架构 / 验证 / 路线 + assets 预览图
-├─ .github/           issue / PR 模板、CI（typecheck + compile --check）
+├─ docs/              DSL / CLI / 模板 / 音频 / 架构 / 验证 / 路线 + assets 预览图 + index.html（Pages 图库）
+├─ .github/           issue / PR 模板、CI（typecheck + compile --check + catalog --check）
 ├─ README · LICENSE（MIT）· NOTICE.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md · CHANGELOG.md
 └─ package.json · tsconfig.json · remotion.config.ts
 ```
@@ -108,15 +118,16 @@ explainer-video/
 | 文档 | 内容 |
 |---|---|
 | [docs/DSL.md](docs/DSL.md) | DSL v2 语法：front matter、场景、cam/punch/enter、`on=词`、`%% sfx`、模板层（vars/data/each）、一稿多版（series/short）、18 组件参数表 |
-| [docs/CLI.md](docs/CLI.md) | 全部命令参考：编译 / 渲染 / 音频 / 模板 / 风格包 / 拉片 / 素材规范化 / 成片抽帧 QA / `auto_compile` / 浏览器说明 |
+| [docs/CLI.md](docs/CLI.md) | 全部命令参考：编译 / 渲染 / 一命令成片 `film.mjs` / 音频（含 BGM bed）/ 模板 / 风格包目录 / 拉片 / 素材规范化 / 成片抽帧 QA / `auto_compile` / MCP / 浏览器说明 |
 | [docs/TEMPLATES.md](docs/TEMPLATES.md) | 栏目模板怎么用、怎么换一期新片、怎么做自己的模板（另见 `templates/*/README.md`） |
-| [docs/AUDIO.md](docs/AUDIO.md) | 声音链路：edge-tts、`--polish` 混音链、BGM 闪避、响度归一、SFX、SAPI 兜底、`tts.py` |
+| [docs/AUDIO.md](docs/AUDIO.md) | 声音链路：edge-tts、`--polish` 混音链、BGM 闪避 + 4 种 bed、响度归一、SFX、SAPI 兜底、`tts.py` |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 数据流、图层顺序、增量缓存 key、主题 token / 三画幅、源码与脚本结构、已知取舍与内存问题 |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | 校验手法（`--check` / golden md5 / 差分验证 / PSNR / 拼图目检 / 抽帧 QA）+ v5.1→v5.4 实渲验证记录 |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | 校验手法（`--check` / golden md5 / 差分验证 / PSNR / 拼图目检 / 抽帧 QA）+ v5.1→v5.6 实渲验证记录 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图（离线可做 / 需外部依赖 / 非目标） |
 | [CHANGELOG.md](CHANGELOG.md) | 版本记录（Keep a Changelog） |
-| [styles/README.md](styles/README.md) | 风格包字段、新增方法、组件消费 token 规则 |
-| [public/ASSETS.md](public/ASSETS.md) | 素材清单：逐个的**来源 / 授权 / 是否占位**（含 CC0 音效库 §1.1） |
+| [styles/README.md](styles/README.md) | 风格包目录表（`build-catalog.mjs` 生成）、字段说明、新增方法（三件套）、组件消费 token 规则 |
+| [mcp/README.md](mcp/README.md) | MCP 薄封装：4 个工具、客户端配置（Claude Code / Cursor / Codex）、手工冒烟 |
+| [public/ASSETS.md](public/ASSETS.md) | 素材清单：逐个的**来源 / 授权 / 是否占位**（含 CC0 音效库 §1.1，18 件） |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) | 贡献流程与最小验证、行为准则（Contributor Covenant 2.1）、安全问题报送 |
 
 ## 许可与合规（先看这一节）

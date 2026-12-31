@@ -143,3 +143,36 @@
   `frame_qa.py` 报告 `✓ PASS 36.84s 960×540 samples=8 minStd=18.84 maxDiff=86.233 minPairDiff=11.391`
   （std 46.7 / 20.7 / 24.5 / 32.7 / 19.5 / 100.9 / 18.8 / 41.5；diff 29.52 / 14.24 / 13.17 / 15.52 / 86.23 / 81.58 / 11.39）→ `[qa] ✓ 抽帧 QA 通过` →
   `✓ 输出 … (总耗时 258.7s)` → **退出码 0**。渲后规范态未动（storyboard md5 `94c92ca6…`、audio 30/30）。
+
+## 4. v5.6 新增件验证（2026-12-31）：风格包三件套 / BGM bed / foley / film.mjs / MCP / 图库
+
+- **风格包三件套 + 目录表**：`styles/{default,flat-vector,hand-drawn,learned-flat}/` 各补 `STYLE.md`（艺术简报）+ `reference.jpg`
+  （同帧参考静帧，20–22 KB；`docs/assets/style-<id>.jpg` 为其拷贝）。`node scripts/build-catalog.mjs --write` 重写 `styles/README.md`
+  标记之间的目录表（4 行，参考列 = `STYLE.md` + `reference.jpg` 链接）与色板表（4 行），随后 `--check` → 退出码 0；改一个 token 后再 `--check` → 退出码 1（不一致即报）。
+  CI 增一步 `node scripts/build-catalog.mjs --check`。
+- **BGM 4 种 bed**（`scripts/bgm_synth.py`，`out/_v56/verify_bgm.py` 留档）：
+  - **身份校验 PASS**：`synth_bgm(43.142993, out, bed="editorial")` 与规范态 `public/audio/bgm.wav`（1,902,606 帧 / 43.143s / md5 `5971eb3436c5839e39b783d373ca5b0e`）**逐字节一致**——旧代码原样搬进 `_bed_editorial`，默认 bed 不变。
+  - 四种 bed 同长 43.14s 的实测画像（主频 / 能量分布 / 包络变异系数）：editorial 202 Hz · <200Hz 38% · 200–800Hz 62% · CV 0.31；
+    minimal 195 Hz · 86% / 11% · CV 0.51；cyber 186 Hz · 78% / 20%（中频琶音）/ 2% · CV 0.28；warm 142 Hz · 89% / 11% · CV 0.37。
+    （cyber 初版 >95% 能量在 <200Hz、琶音听不出来 → 琶音 ×0.55 / sub bass 0.20 后复查 78% / 20% / 2%。）
+  - `make_bgm.py --list` 4 行；`make_bgm.py <bed> <seconds> <out.wav>` 参数校验（未知 bed / 时长越界 → 退出码 2）；`make_sample.py` 导入自 `bgm_synth`（`python -m py_compile` 通过）。
+- **foley 6 件**（CC0，Barty-Bart/motion-graphics，`public/audio/sfx/lib/` 12 → 18 件）：keyboard / data / blip / swipe / scroll / stamp，
+  字节 49484 / 44671 / 6187 / 18250 / 14046 / 6506；ffprobe 时长 3.80 / 2.03 / 0.32 / 0.84 / 0.96 / 0.51s；48k 单声道 RMS −28.7 / −21.4 / −9.5 / −18.7 / −22.0 / −16.4 dB
+  （blip 很响 → ASSETS 表注明建议 volume ≤ 0.15）。`out/_bak_v3_edge/audio_full.md5` 追加 6 行 → 36 行，`md5sum -c` **36/36 OK**。`public/ASSETS.md` §1.1 逐件登记。
+- **一命令成片 `scripts/film.mjs`**：`--help` / 坏稿（退出码 2）/ 坏画幅（退出码 2）/ `--dry-run`（`--aspect all`、`--tts edge --final --incremental`）逐条验过。
+  **端到端实跑**：`node scripts/film.mjs script/v3-showcase.md --draft --poster --webp --copy-to out/_v56/film_copy`
+  （日志留档 `out/_v56/film_e2e.log`，**退出码 0**）：
+  ① compile --check 0 错 0 警 → `[film] ✓ storyboard md5 94c92ca6245f13440c406634908be222 · 4 场 / 36.83s`；
+  ③ `render.mjs --comp ExplainerVideo16x9 --out out/film/v3-showcase/v3-showcase_16x9_draft.mp4 --draft --no-loudnorm`
+  → bundle 31.7s + 渲染 452.7s（1105 帧 / 960×540 / 2.4 MB 草稿，总耗时 484.4s）；
+  ④ frame_qa `✓ PASS 36.84s 960×540 samples=8 minStd=18.83 maxDiff=86.227 minPairDiff=11.400` → 报告 `v3-showcase.qa.json`（`passed: true`，issues 空）；
+  ⑤ 封面 `-ss 1.75`（首场起点 0.15 + min(1.6, 9.06/2)）→ `v3-showcase_poster.png` 960×540（266,975 B，抽帧目检 = 片头题卡画面）；
+  动图 `v3-showcase_preview.webp` 480×270 / 12fps / 5s（`webp_anim`，239,414 B）；
+  ⑥ `--copy-to` 复制 4 个文件（mp4 2,362,820 B / qa.json / poster / webp）。渲后规范态未动：storyboard `94c92ca6…`、audio 36/36 OK。
+- **MCP 薄封装 `mcp/server.mjs`**（`out/_v56/mcp_test.mjs` 以真实 stdio 客户端逐项打过）：`initialize`（协议协商 2025-06-18 → 回同版；给未知版本回最新）、`ping` → `{}`、
+  `tools/list` → 4 个工具；`compile_check`（路径 / 内联 Markdown 两种入参：v3-showcase 通过；内联短稿通过带 1 warn；缺图稿 → `isError:true` 带 `✗ [s1] Image「images/__nope__.jpg」 缺少素材文件 …`）；
+  `render_plan`（aspect=16:9 → `frames=1105 segments=4 hit=0 miss=4` + 4 个段 key；所选画幅与 draft/final 透传 `--plan`）；
+  `list_templates` → 2 个模板（data-lesson / compare-lesson，含 title / vars / files）；`list_styles` → 4 包（STYLE.md ✓ / 参考帧 ✓，default 排第一）；
+  未知工具 → `-32602`，未知方法 → `-32601`，坏 JSON → `-32700`。日志只走 stderr。
+- **图库 / 文档**：`docs/index.html` 引用 6 张拼图 + 4 张 `docs/assets/style-*.jpg`（全部本地相对路径，存在）；`docs/robots.txt`、`docs/sitemap.xml`；
+  `README.en.md` 与 `README.md` 同步；`out/_repo_prep/check_links.py` 相对链接检查 61 条 / 0 断链（v5.5 为 54 / 0）。

@@ -2,6 +2,22 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号沿用项目内的 v 代际（SemVer：`MAJOR.MINOR.PATCH`）。
 
+## [5.6.0] - 2026-12-31
+
+### Added
+- **一命令成片 `scripts/film.mjs`**：`node scripts/film.mjs script/x.md [--draft|--final] [--aspect 16:9|9:16|1:1|all] [--poster] [--webp] [--tts edge] [--copy-to dir] [--dry-run]` 串 compile --check →（可选 tts + 再 compile）→ render（逐画幅串联，第 2 画幅起 `--no-bundle`）→ frame_qa → 封面 PNG / 动图 WebP；跑完自动还原 `public/storyboard.json`；`--aspect all` 一次三画幅。
+- **风格包三件套**：`styles/<id>/` 补齐 `STYLE.md`（艺术简报：色板表 / 字号字重 / 版式密度 / 镜头语气 / 适用题材）+ `reference.jpg`（同帧参考静帧）× 4 包（default / flat-vector / hand-drawn / learned-flat）；`scripts/build-catalog.mjs` 从 `style.json` 生成 `styles/README.md` 的目录 / 色板两表（`--write` / `--check` / stdout），CI 加 `catalog --check` 一步。
+- **BGM bed 多样性**：新 `scripts/bgm_synth.py`（`BEDS` 4 种：editorial / minimal / cyber / warm；editorial 与旧版逐字节一致）+ `scripts/make_bgm.py`（`--list` / `<bed> <seconds> <out.wav>`）；`make_sample.py` 保留 `synth_bgm(total, path, bed=…)` 兼容并支持 `BGM_BED` 环境变量。
+- **Foley 补齐**：CC0 实录音效库 +6 件（keyboard / data / blip / swipe / scroll / stamp，Barty-Bart/motion-graphics，CC0 1.0；`public/ASSETS.md` §1.1 登记，`sfx/lib/` 共 18 件）。
+- **GitHub Pages 图库**：`docs/index.html`（6 张拼图 + 4 风格包参考帧 + 草稿视频入口；`OWNER` 占位待替换）+ `docs/robots.txt` + `docs/sitemap.xml`；`docs/assets/style-<id>.jpg` ×4（= `styles/<id>/reference.jpg` 拷贝）。
+- **英文 README** `README.en.md`（与 `README.md` 同步：语言切换、一命令成片、mcp/、文档索引）。
+- **MCP 薄封装** `mcp/server.mjs`（零依赖 stdio JSON-RPC 2.0；`compile_check` / `render_plan` / `list_templates` / `list_styles` 4 个只读工具；不暴露渲染）+ `mcp/README.md`。
+- 文档：`docs/CLI.md` 补「一命令成片 film.mjs」「风格包目录表 build-catalog」「BGM 素材 make_bgm」「MCP 薄封装」四节；`docs/AUDIO.md` 补 4 种 BGM bed；`docs/VERIFICATION.md` §4 记 v5.6 验证。
+
+### Changed
+- `README.md`：语言切换行、`film.mjs` / 风格包三件套 / 4 bed / 18 件音效 / MCP 条目、`mcp/` 目录、文档索引（`mcp/README.md`）。
+- `public/ASSETS.md` / `NOTICE.md` / `docs/ARCHITECTURE.md` / `docs/AUDIO.md` / 模板文档：音效库 12 → 18 件、BGM 改为 `bgm_synth.py` 多 bed。
+
 ## [5.5.0] - 2026-12-30
 
 ### Added

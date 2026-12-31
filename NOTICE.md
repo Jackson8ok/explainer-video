@@ -37,7 +37,7 @@ Remotion 不是 MIT 开源。按其仓库 `LICENSE.md`（remotion-dev/remotion�
 
 - ⚠️ **AI 生成占位图**（`public/images/` 12 张中的 AI 场景图、`public/host/` 主持人占位插画）与 **edge-tts 合成旁白**：仅作演示，公开成片前请替换为自有素材（见 `public/ASSETS.md` 的「状态」列）。
 - ✅ 自制 / 程序生成：`hara-table.jpg`、`broll-road.mp4`（由自制图派生）、`bgm.wav`、`sfx/*.wav`（合成 3 件）。
-- ✅ **CC0 1.0** 实录音效库：`public/audio/sfx/lib/*.ogg` 12 件，来源 `Barty-Bart/motion-graphics`（原素材 Freesound / Kenney），逐件 URL / 时长 / 校验见 `public/ASSETS.md` §1.1。
+- ✅ **CC0 1.0** 实录音效库：`public/audio/sfx/lib/*.ogg` 18 件（v5.4 引入 12 件 + v5.6 补 foley 6 件），来源 `Barty-Bart/motion-graphics`（原素材 Freesound / Kenney），逐件 URL / 时长 / 校验见 `public/ASSETS.md` §1.1。
 - 字体不随仓库打包：各风格包只写 font-family 回退列表（Noto Sans SC / Source Han Sans SC / Microsoft YaHei / PingFang SC；手绘楷体 KaiTi / STKaiti / Kaiti SC），实际渲染用本机系统字体。Linux / macOS 建议自行安装 Noto Sans SC（OFL）。
 
 ## 5. 免责
