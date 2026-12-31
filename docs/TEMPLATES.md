@@ -7,8 +7,8 @@
 
 | 模板 | 栏目形态 | 结构 | 实渲示例 |
 |---|---|---|---|
-| `templates/data-lesson/`（v5.1） | **数据课**：图片铺底 + 印章条目 + 一张图 | open → `%% each item in data.items` 展开 `point1…pointN` → chart | 03 期《ASIL 的四个等级》42.86s（`script/tpl-demo/`） |
-| `templates/compare-lesson/`（v5.4） | **对比课**：A vs B 怎么选，纯卡片 + 图表，不依赖配图 | open → `side1…sideN`（`%% each`）→ vs → chart → key → verdict → endcard | 01 期《磷酸铁锂 vs 三元锂》49.41s（`script/cmp-demo/`） |
+| `templates/data-lesson/`（v5.1） | **数据课**：图片铺底 + 印章条目 + 一张图 | open → `%% each item in data.items` 展开 `point1…pointN` → chart | 示例数据：03 期《ASIL 的四个等级》42.86s |
+| `templates/compare-lesson/`（v5.4） | **对比课**：A vs B 怎么选，纯卡片 + 图表，不依赖配图 | open → `side1…sideN`（`%% each`）→ vs → chart → key → verdict → endcard | 示例数据：01 期《磷酸铁锂 vs 三元锂》49.41s |
 
 每个模板目录都是同一套「三件套 + 包装 + 说明」：
 `script.template.md`（口播稿模板）· `data.json` + `data.schema.json`（数据与 schema）· `assets-checklist.md`（素材/授权清单）· `vars.json`（栏目包装）· `README.md`（该模板的详细说明，**先读它**）。

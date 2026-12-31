@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- GitHub Pages 图库的 sitemap（v5.6）。发布前把 OWNER 换成你的 GitHub 用户名（与 docs/index.html 一致）。 -->
+<!-- GitHub Pages 图库的 sitemap（v5.6）。owner = Jackson8ok，与 docs/index.html 一致。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://OWNER.github.io/explainer-video/</loc>
+    <loc>https://jackson8ok.github.io/explainer-video/</loc>
     <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
   </url>

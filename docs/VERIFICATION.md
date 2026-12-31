@@ -21,6 +21,8 @@
 
 ## 2. 实渲验证记录（v5.1 → v5.4，2026-12-23 ~ 12-30）
 
+> 注：记录里的 `script/cmp-demo/`、`script/tpl-demo/` 是当时从 `templates/` 拷出的实渲拷贝（内容与模板相同，只改了 `vars.json`）；v5.7.0 精简仓库时已删除，模板本体在 `templates/compare-lesson/`、`templates/data-lesson/`。
+
 - v5.1 模板层与图表脚注：`templates/data-lesson/` 示例数据 `--check` 0 错 0 警（6 场，估算 57.8s）；`items` 改 2 条
   自动变 4 场（估算 39.0s）；未定义变量 / 缺 `%% end` / 空数组均报错并带行号（退出码 1）。
   **模板已配 TTS 实渲（2026-12-24）**：模板示例拷成 `script/tpl-demo/`（vars 改 03 期）跑通全链路——edge 配音 42.79s /

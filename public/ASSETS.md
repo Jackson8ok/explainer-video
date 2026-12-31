@@ -23,8 +23,7 @@
 | `images/bg-skyline.jpg` / `bg-vault.jpg` / `channel-pipes.jpg` / `regulation.jpg` / `active-mgmt.jpg` | 场景图 1536×959 | AI 生成占位 | ⚠️ 占位（"AI生成"水印） | 信托样例 / v1–v2 样例用 |
 | `clips/broll-road.mp4` | 空镜视频 12s / 1920×1080 / 30fps | 程序生成：`auto-road.jpg` 经 ffmpeg zoompan 缓推 | ✅ 自制派生（无第三方版权） | 已是标准件：h264 High / yuv420p / tv / CFR 30 / 1s GOP / 无音轨 / faststart（`normalize_clip.py --check` PASS）。**不是实拍**，正式稿建议换实拍/授权空镜 |
 | `host/host_full.jpg`（1536×959）/ `host/host_pip.jpg`（1024×1438） | 主持人占位插画 | AI 生成占位 | ⚠️ 占位（`Host` 默认角标「主持人 · 占位」） | 换真人：见 README §5；真人口播视频同样先过 `normalize_clip.py` |
-| `audio/narration.wav`（+ `_edge/scene_s1..s4.mp3`、`scene_s1..s4.wav`、`narration_raw.wav`） | 旁白 36.83s | edge-tts 合成：`zh-CN-XiaoxiaoNeural --rate +4% --polish` | ⚠️ 仅内部演示：edge-tts 走微软 Edge 在线朗读通道，**商用请换** Azure 官方语音服务（同音色）、火山/通义等商用 TTS 或真人配音 | 生成脚本 `scripts/make_audio_edge.py`；词级时间戳 `words.json` / `timings.json` 为脚本产物 |
-| `audio/narration_prev.wav` | 旁白备份 43.17s | 旧版 SAPI Huihui（`scripts/make_sample.py`） | ✅ 本机系统语音离线合成，仅留档对比 | 不参与当前成片 |
+| `audio/narration.wav` | 旁白 36.83s | edge-tts 合成：`zh-CN-XiaoxiaoNeural --rate +4% --polish` | ⚠️ 仅内部演示：edge-tts 走微软 Edge 在线朗读通道，**商用请换** Azure 官方语音服务（同音色）、火山/通义等商用 TTS 或真人配音 | 生成脚本 `scripts/make_audio_edge.py`；词级时间戳 `words.json` / `timings.json` 为脚本产物。同一次运行还会生成 `_edge/scene_*.mp3`、`scene_*.wav`、`narration_raw.wav`、`narration_prev.wav`、`_tts.ps1` 等中间件，属生成缓存、不入库（见 `.gitignore`） |
 | `audio/bgm.wav` | 背景音乐 7.6MB | 程序合成：`scripts/bgm_synth.py` `synth_bgm()`（numpy 和弦氛围；默认 bed `editorial` 与旧版逐字节一致；`scripts/make_bgm.py` 可单独生成 `minimal` / `cyber` / `warm` 三种 bed） | ✅ 自制（无第三方版权） | 成片里按 `bgmVolume 0.16` 混音 + 自动闪避 |
 | `audio/sfx/whoosh.wav` / `pop.wav` / `hit.wav` | 提示音效（合成兜底） | 程序合成：`scripts/make_sample.py` `synth_sfx()` | ✅ 自制 | v5.4 起 compare-lesson 模板 / cmp-demo 改用 `audio/sfx/lib/` 的 CC0 实录音（见 1.1），这 3 个合成音留作兜底；其余样张脚本仍指向它们 |
 | `storyboard.json` | 编译产物 | `scripts/compile.mjs` 生成 | —（不入授权登记，仅说明） | 由 `script/*.md` + 音频时间戳编译而来 |

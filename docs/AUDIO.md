@@ -15,7 +15,7 @@ python scripts/make_audio_edge.py --voice zh-CN-XiaoyiNeural --rate +3% --pitch 
 `public/audio/_edge/`）并收集 **WordBoundary 词级时间戳**（不再是按字数均分的近似值）→ ffmpeg 解码成
 22050Hz 单声道 16bit wav、裁掉头尾静音 → 按 `LEAD 0.15s / 场景间隔 0.45s / 片尾 1.0s` 拼成
 `public/audio/narration.wav` → 写 `words.json`（真实词级时间戳）与 `timings.json` → 备份上一版为
-`narration_prev.wav`。**跑完必须重新 `npm run compile`**（时间轴与 `on=词` 卡点都会按新配音重算）再渲染。
+`narration_prev.wav`（`_edge/`、`scene_*.wav`、`narration_raw.wav`、`narration_prev.wav` 是运行期中间件/备份，不入库）。**跑完必须重新 `npm run compile`**（时间轴与 `on=词` 卡点都会按新配音重算）再渲染。
 
 常用音色：`zh-CN-XiaoxiaoNeural`（女，自然亲和，默认）、`zh-CN-XiaoyiNeural`（女，年轻活泼）、
 `zh-CN-YunxiNeural`（男，解说感强，知识/解说区常用）、`zh-CN-YunjianNeural`（男，沉稳有力）、

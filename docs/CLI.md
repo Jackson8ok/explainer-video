@@ -51,19 +51,20 @@ node scripts/compile.mjs script/v3-showcase.md --check --auto-cuts
 # —— 模板（v5.1）：vars / data 占位符 + each 循环 + 数据驱动图表；用示例数据自检模板 ——
 node scripts/compile.mjs templates/data-lesson/script.template.md out/_tpl/storyboard.json --check
                                   # 换一期新片：拷 templates/data-lesson/ 到 script/<栏目>/，改 data.json / vars.json
-# —— 模板示例实渲（03 期《ASIL 的四个等级》42.86s；script/tpl-demo/ = 模板示例拷出、vars 改 03）——
+
+# —— 模板实渲（数据课示例 = 03 期《ASIL 的四个等级》42.86s）：把 templates/data-lesson/ 拷到 script/<栏目>/（vars 改 03 期）后 ——
 #    注意：compile 到 public/storyboard.json 与 tts 会覆盖当前 public/audio → 先备份，跑完还原 v3-showcase 再 compile
-node scripts/compile.mjs script/tpl-demo/tpl-demo.md public/storyboard.json --check
+node scripts/compile.mjs script/<栏目>/script.template.md public/storyboard.json --check
 HTTPS_PROXY=http://<proxy-host>:8080 python scripts/tts.py --engine edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish
-node scripts/compile.mjs script/tpl-demo/tpl-demo.md public/storyboard.json --check
+node scripts/compile.mjs script/<栏目>/script.template.md public/storyboard.json --check
 node scripts/render.mjs --comp ExplainerVideo16x9 --out out/tpl_demo_16x9.mp4 --incremental --concurrency 2
 
 # —— 对比课模板（v5.4，第二栏目模板）：纯卡片 + 图表（A vs B 怎么选），不依赖配图；示例数据开箱自检 ——
 node scripts/compile.mjs templates/compare-lesson/script.template.md out/_tpl2/storyboard.json --check
                                   # 示例数据无音频 → 估算 8 场 59.56s，0 错 0 警
                                   # 换一期：拷 templates/compare-lesson/ 到 script/<栏目>/，改 data.json / vars.json（column/episode/tag/style/short）
-#    实渲示例 = script/cmp-demo/（新能源车基础课 01 期《磷酸铁锂 vs 三元锂》49.41s / 1483 帧；扁平矢量 + 系列包装 + 片尾题卡）
-#    node scripts/compile.mjs script/cmp-demo/cmp-demo.md public/storyboard.json --check → tts.py --engine edge … → compile → --draft 三比例各一条
+#    实渲示例（新能源车基础课 01 期《磷酸铁锂 vs 三元锂》49.41s / 1483 帧；扁平矢量 + 系列包装 + 片尾题卡）就是这么拷出来做的：
+#    compile --check → tts.py --engine edge … → compile → --draft 三比例各一条
 #    （compile/tts 会覆盖 public/audio 与 storyboard → 先备份，跑完把 v3-showcase 规范态还原：重新拷回音频 + compile）
 
 # —— 风格包（v5.3）：styles/<id>/style.json；选题稿 front matter 写 style: <id> 即整包切换 ——

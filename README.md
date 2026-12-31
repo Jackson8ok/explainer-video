@@ -30,6 +30,7 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 - **编译期静态检查** `--check`（缺素材 / `on=` 未命中 / 越界 / overlay 遮挡估算 / option JSON…）+ 切点建议 `--suggest-cuts` + 自动回填 `--auto-cuts`。
 - **渲染编排** `render.mjs`：草稿 / 正片、场景级增量缓存（改 1 场只重渲本场 + 下一场）、拼接、响度归一；渲完 `--qa` 自动抽帧体检。
 - **一命令成片** `scripts/film.mjs`：`node scripts/film.mjs script/x.md [--draft|--final] [--aspect 16:9|9:16|1:1|all] [--poster] [--webp]` 串起 compile --check →（可选 `--tts`）→ render → frame_qa → 封面 PNG / 动图 WebP，`--aspect all` 一次出三画幅。
+- **3D 剖视 / 拆解（独立入口）**：`src/car3d/` 用 three.js（`@remotion/three` ThreeCanvas）程序化建模，示例 `CarCutaway3D` = 新能源车底盘三维剖视拆解 15s（`npx remotion render src/car3d/index.ts CarCutaway3D out/car3d.mp4 --gl=angle`）；不走 storyboard 流水线。
 - **声音**：edge-tts 神经语音（WordBoundary 真词级时间戳）/ 离线 SAPI 兜底 / `tts.py` 多引擎入口；BGM 自动闪避 + 4 种可换 bed（editorial / minimal / cyber / warm，`scripts/make_bgm.py`）；CC0 实录音效库 18 件（含 v5.6 foley：keyboard / data / blip / swipe / scroll / stamp）。
 - **MCP 薄封装**（可选）：`mcp/server.mjs` 零依赖 stdio，给编码 Agent 暴露 `compile_check` / `render_plan` / `list_templates` / `list_styles`（见 [mcp/README.md](mcp/README.md)）。
 - **LLM 闭环**（可选）：`scripts/auto_compile.mjs` 把普通口播稿 → DSL → 配音 → `--check` 失败回灌重试（`--selftest` 离线可验）。
@@ -46,11 +47,11 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 
 - `script/v3-showcase.md` — 《ASIL 是怎么评出来的》约 37s、4 场，v3 五个组件全出场（**当前 `public/storyboard.json` 的构建对象**，edge 神经音色）
 - `script/auto-safety.md` — 《汽车功能安全基础简介》约 57s 一分钟 Demo 版，5 场
-- `script/sample.md` — 《信托为什么缩水了》46s，v2 的 13 类组件几乎全用到（另有极简版 `script/sample_v1.md`）
+- `script/sample.md` — 《信托为什么缩水了》46s，v2 的 13 类组件几乎全用到
 - `script/why-safety.md` — 04 期《为什么要做汽车功能安全》6 场 57s，`series:` 系列包装 + 片尾题卡
-- `script/cmp-demo/` — v5.4 对比课模板示例：01 期《磷酸铁锂 vs 三元锂》8 场 49.41s（`templates/compare-lesson/` 原样拷出）
-- `script/tpl-demo/` — 03 期《ASIL 的四个等级》42.86s（`templates/data-lesson/` 示例）
 - `script/style-swatch.md` / `script/swatch-series.md` — 风格包三连 / 一稿多版样张
+
+> 两套栏目模板自带示例数据（对比课 01 期 / 数据课 03 期）可直接 `--check`；实渲示例就是把 `templates/<模板>/` 原样拷到 `script/<栏目>/` 再改 `vars.json`，不再另存一份拷贝（[docs/TEMPLATES.md](docs/TEMPLATES.md)）。
 
 `npm install` 后即可复现或改写做下一期；仓库已带 v3-showcase 的样例音频（`public/audio/*`）——
 改稿时 ⚠️ 重新配音 / `compile` 到 `public/storyboard.json` 会覆盖它，先备份或另出到 `out/`。
@@ -100,7 +101,7 @@ node scripts/compile.mjs templates/compare-lesson/script.template.md out/_tpl2/s
 ```
 explainer-video/
 ├─ script/            样例稿与实渲稿（DSL v2 Markdown；sub 目录 = 模板实例 / 样张）
-├─ src/               Remotion 工程：3 个 Composition、18 个组件、主题 / 版式 / 镜头 / 转场
+├─ src/               Remotion 工程：3 个 Composition、18 个组件、主题 / 版式 / 镜头 / 转场；car3d/ = three.js 3D 剖视独立入口
 ├─ scripts/           compile.mjs（编译）· render.mjs（渲染编排）· film.mjs（一命令成片）· bgm_synth.py / make_bgm.py（BGM bed）· build-catalog.mjs（风格包目录）· 音频 / 响度 / 素材 / 拉片 / 抽帧 QA 脚本
 ├─ public/            storyboard.json、素材（images / clips / host / audio）+ ASSETS.md 授权清单
 ├─ styles/            风格包（default / flat-vector / hand-drawn / learned-flat；每包 = style.json + STYLE.md + reference.jpg）+ README

@@ -79,8 +79,8 @@ keywords: 信托, 缩水, 通道业务, 资管新规   # 字幕里长期高亮�
 - **图表脚注**：`option` JSON 里带 `_source` 字段时，编译期自动提升为元素 prop `source`（从 option 移除），
   渲染成图表右下角的小字脚注；也可在 DSL 里显式写 `source=...`（优先）。
 - 模板注释（`//` 开头的行）要写在第一个 `# ` 场景行**之前**——场景行之后的所有普通行都会并入上一场口播。
-- **实渲验证（2026-12-24）**：模板示例（`script/tpl-demo/`，vars 改 03 期）走通 TTS → compile → render 全链路：edge 配音 42.79s（6 场：open 8.54 / p1 6.65 / p2 6.51 / p3 7.56 / p4 6.69 / chart 6.69）→ 成片 42.86s / 1284 帧；1080p 16:9 243.7s、9:16 246.3s（c=2，6 段全 MISS）；`_source` → 右下角 `source` 脚注在两画幅均实渲目检（细节见 [VERIFICATION.md](VERIFICATION.md)）。
-- **第二栏目模板 `compare-lesson/`（v5.4，2026-12-28）**：结构固定 7 场 + 片尾——`open`（TitleCard + cam 慢推）→ `%% each side in data.sides` 展开 `side1…sideN`（DefinitionCard）→ `vs`（CompareCard）→ `chart`（ChartECharts，`option={{data.chart}}`，`width=1480 height=560 drawFrames=120`）→ `key`（NumberHit）→ `verdict`（IconRow）→ `series.endCard` 自动追加 `endcard`；`vars.json` 的 `column / episode / tag / style / short` 同时驱动系列包装、风格包与短版；`data.json` 的 `chart` 不写死颜色（`ChartECharts` `themeOption()` 按风格包 token 兜底，v5.4 起含 `title` / `legend` 文字色）。示例数据拷成 `script/cmp-demo/`（新能源车基础课 01 期《磷酸铁锂 vs 三元锂》）实渲：edge 配音 47.01s → 成片 49.41s / 1483 帧，16:9 / 9:16 / 1:1 三比例草稿 + 预览拼图 `docs/assets/preview-compare-lesson.png`（详见 `templates/compare-lesson/README.md` 与 [VERIFICATION.md](VERIFICATION.md)）。
+- **实渲验证（2026-12-24）**：模板示例（`templates/data-lesson/` 拷成一期，vars 改 03 期）走通 TTS → compile → render 全链路：edge 配音 42.79s（6 场：open 8.54 / p1 6.65 / p2 6.51 / p3 7.56 / p4 6.69 / chart 6.69）→ 成片 42.86s / 1284 帧；1080p 16:9 243.7s、9:16 246.3s（c=2，6 段全 MISS）；`_source` → 右下角 `source` 脚注在两画幅均实渲目检（细节见 [VERIFICATION.md](VERIFICATION.md)）。
+- **第二栏目模板 `compare-lesson/`（v5.4，2026-12-28）**：结构固定 7 场 + 片尾——`open`（TitleCard + cam 慢推）→ `%% each side in data.sides` 展开 `side1…sideN`（DefinitionCard）→ `vs`（CompareCard）→ `chart`（ChartECharts，`option={{data.chart}}`，`width=1480 height=560 drawFrames=120`）→ `key`（NumberHit）→ `verdict`（IconRow）→ `series.endCard` 自动追加 `endcard`；`vars.json` 的 `column / episode / tag / style / short` 同时驱动系列包装、风格包与短版；`data.json` 的 `chart` 不写死颜色（`ChartECharts` `themeOption()` 按风格包 token 兜底，v5.4 起含 `title` / `legend` 文字色）。示例数据（`templates/compare-lesson/` 拷成一期，新能源车基础课 01 期《磷酸铁锂 vs 三元锂》）实渲：edge 配音 47.01s → 成片 49.41s / 1483 帧，16:9 / 9:16 / 1:1 三比例草稿 + 预览拼图 `docs/assets/preview-compare-lesson.png`（详见 `templates/compare-lesson/README.md` 与 [VERIFICATION.md](VERIFICATION.md)）。
 
 ## 一稿多版：series 系列包装 / short 短版 / 1:1（v5.2，可选）
 
@@ -108,7 +108,7 @@ short: 9
 
 **实渲（2026-12-25）**：`script/swatch-series.md` → 主版 20.84s / 626 帧（16:9 草稿 md5 `5129f79a…`、1:1 草稿 `d14ba847…`）+ 短版 9.68s / 291 帧（`7ffd8a10…`）；带旁白短版用 `script/v3-showcase.md --variants --short 20`（选 s1+s2 = 19.48s，切片音频 19.475s / 51 词）与 `--short 19`（选 s1+s3 = 19.05s，验证非连续切片的时间戳重排）验证。
 
-**短版实渲（2026-12-30）**：`script/cmp-demo/` 的 `cmp_demo.short.json`（19.192s / 576 帧，open + verdict + 片尾，切片旁白 16.79s / 36 词）三比例草稿实渲 + 音效/旁白差分验证 PASS（见 [VERIFICATION.md](VERIFICATION.md)；预览拼图 `docs/assets/preview-compare-lesson-short.png`，草稿视频见 GitHub Releases）。
+**短版实渲（2026-12-30）**：对比课模板示例数据编译出的 `cmp_demo.short.json`（19.192s / 576 帧，open + verdict + 片尾，切片旁白 16.79s / 36 词）三比例草稿实渲 + 音效/旁白差分验证 PASS（见 [VERIFICATION.md](VERIFICATION.md)；预览拼图 `docs/assets/preview-compare-lesson-short.png`，草稿视频见 GitHub Releases）。
 
 ## 组件清单（18 个画面组件）
 
@@ -135,8 +135,7 @@ short: 9
 
 - `accent / leftColor / rightColor` 取值：`orange | cyan | violet | green | red`（`src/theme.tsx` 的 `accentOf`；配色最终由风格包 token 决定）。
 - `Callout / Spotlight` 的 `x,y,w,h` 是 **0~1 的屏幕比例**（相对整帧 1920×1080 设计坐标），
-  `tag` 的 `x,y` 是标签胶囊所在位置、`tx,ty` 是箭头指向的目标点。用 `python scripts/_check_timing.py` 或
-  先渲染一张 `remotion still` 来量坐标。
+  `tag` 的 `x,y` 是标签胶囊所在位置、`tx,ty` 是箭头指向的目标点。先渲染一张 `remotion still` 来量坐标（词级时间轴直接看 `public/audio/words.json` 的 `startMs/endMs`）。
 - `Image / PhotoCard / Host` 的 `src` 是 **public 下的相对路径**，如 `images/bg-skyline.jpg`、`host/host_pip.jpg`
   （不要写 `public/` 前缀，也不要写绝对路径）。
 - `IconRow` 的 `icons` 可选用：`bank trend shield lock bolt doc coins alert globe check car chip`（线性图标，描边风格）。
@@ -155,4 +154,4 @@ short: 9
   - 外来的空镜 / 主持人口播视频先 `python scripts/normalize_clip.py <in> <out>` 转成标准件（h264 / yuv420p / 30fps CFR /
     1s GOP / 无音轨 / faststart），`--check` PASS 后再进 `public/`，并在 `public/ASSETS.md` 登记来源与授权（见 [CLI.md](CLI.md) 与 `public/ASSETS.md`）。
 - 时间轴调优参数（`drawFrom / drawFrames / hlAt / rightDelay / kbDur`）单位是**帧**（30fps 下 1 秒 = 30 帧），
-  `Host` 的 `at` 是场景内秒数；用 `python scripts/_check_timing.py` 打印词级时间轴来对点。
+  `Host` 的 `at` 是场景内秒数；直接看 `public/audio/words.json` 的词级时间轴来对点。

@@ -8,3 +8,11 @@ npm_install*.log
 .env
 .env.*
 .DS_Store
+
+# TTS / 切片音频的生成缓存（make_audio_edge.py / make_sample.py / compile --variants 运行时会重建）
+public/audio/_edge/
+public/audio/_variants/
+public/audio/_tts.ps1
+public/audio/scene_*.wav
+public/audio/narration_raw.wav
+public/audio/narration_prev.wav

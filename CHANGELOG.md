@@ -2,6 +2,22 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号沿用项目内的 v 代际（SemVer：`MAJOR.MINOR.PATCH`）。
 
+## [5.7.0] - 2026-12-31
+
+### Added
+- **3D 剖视拆解组件 `src/car3d/`（独立入口 `CarCutaway3D`）**：`three` + `@remotion/three`（`ThreeCanvas`）+ `@react-three/fiber` 程序化建模，450 帧 / 30fps / 1920×1080 —— ExtrudeGeometry 车身半壳沿中线剖切（红色剖面）→ 车身抬起 / 电池包下沉 / 前后电驱拆出 / 车轮外扩 / 悬架裸露 → 6 枚 3D→2D 引线标注 + 总览脉冲点名 + 片尾题卡；BGM 为 `scripts/make_bgm.py` editorial 15s（`public/car3d/bgm.wav`）+ CC0 实录音效 22 音位；不走 storyboard 流水线（`npx remotion render src/car3d/index.ts CarCutaway3D out/car3d.mp4 --gl=angle`）。`package.json` 新增 `three` / `@remotion/three` / `@react-three/fiber` / `@types/three`。
+- `.github/CODEOWNERS`（`* @Jackson8ok`）；`docs/index.html` 与 `docs/sitemap.xml` 的 `OWNER` 占位已填为仓库 owner。
+
+### Removed
+- 精简仓库（删 21 个冗余文件，约 5.3MB）：
+  - 与模板重复的样例拷贝：`script/cmp-demo/`（= `templates/compare-lesson/` 原样拷贝）、`script/tpl-demo/`（= `templates/data-lesson/`）；
+  - TTS 中间件：`public/audio/_edge/scene_s1..s4.mp3`、`public/audio/scene_s1..s4.wav`、`narration_raw.wav`、`narration_prev.wav`、`_tts.ps1`（脚本运行时重建，已加入 `.gitignore`）；
+  - 遗留：`script/sample_v1.md`（v1 极简样例）、`scripts/_check_timing.py`、`scripts/_contact_sheet.py`。
+
+### Changed
+- 模板实渲示例的说明改为「拷 `templates/<模板>/` 到 `script/<栏目>/` 再改 `vars.json`」；`docs/DSL.md` 的词级时间轴对点改看 `public/audio/words.json`。
+- `.gitignore` 补 `public/audio/_edge/`、`public/audio/_variants/`、`_tts.ps1`、`scene_*.wav`、`narration_raw.wav`、`narration_prev.wav`。
+
 ## [5.6.0] - 2026-12-31
 
 ### Added

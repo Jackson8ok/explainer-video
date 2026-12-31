@@ -33,7 +33,7 @@
  *
  * 例:
  *   node scripts/film.mjs script/v3-showcase.md --draft --poster --webp
- *   node scripts/film.mjs script/cmp-demo/cmp-demo.md --final --aspect all --poster
+ *   node scripts/film.mjs script/why-safety.md --final --aspect all --poster
  *   node scripts/film.mjs script/v3-showcase.md --tts edge --voice zh-CN-XiaoxiaoNeural --rate +4% --polish --final
  */
 import fs from "node:fs";

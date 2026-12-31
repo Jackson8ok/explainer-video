@@ -30,6 +30,7 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 - **Compile-time static check** `--check` (missing assets / unmatched `on=` word anchors / out-of-bounds / estimated overlay occlusion / chart option JSON…) plus `--suggest-cuts` and `--auto-cuts`.
 - **Render orchestration** `render.mjs`: draft vs final, scene-level incremental cache (re-render only the edited scene + its neighbour), concat, loudness normalisation; `--qa` runs the frame-sampling QA automatically after rendering.
 - **One-command film** `scripts/film.mjs`: `node scripts/film.mjs script/x.md [--draft|--final] [--aspect 16:9|9:16|1:1|all] [--poster] [--webp]` chains compile --check → (optional `--tts`) → render → frame_qa → poster PNG / animated WebP; `--aspect all` renders all three ratios in one go.
+- **3D cutaway / exploded view (standalone entry)**: `src/car3d/` builds procedural geometry with three.js (`@remotion/three` ThreeCanvas); the `CarCutaway3D` example is a 15s 3D cutaway of an EV skateboard chassis (`npx remotion render src/car3d/index.ts CarCutaway3D out/car3d.mp4 --gl=angle`); it does not go through the storyboard pipeline.
 - **Sound**: edge-tts neural voices (real WordBoundary word timestamps) / offline SAPI fallback / `tts.py` multi-engine entry; BGM auto-ducking with 4 switchable beds (editorial / minimal / cyber / warm, `scripts/make_bgm.py`); a CC0 recorded SFX library of 18 sounds (including v5.6 foley: keyboard / data / blip / swipe / scroll / stamp).
 - **MCP shim** (optional): `mcp/server.mjs`, a zero-dependency stdio server exposing `compile_check` / `render_plan` / `list_templates` / `list_styles` to coding agents (see [mcp/README.md](mcp/README.md)).
 - **LLM loop** (optional): `scripts/auto_compile.mjs` turns a plain narration draft → DSL → TTS → feeds `--check` failures back for retries (`--selftest` works offline).
@@ -46,11 +47,11 @@ script/*.md (DSL v2)  ──compile.mjs──▶  storyboard.json  ──Remotio
 
 - `script/v3-showcase.md` — "How ASIL is rated", ~37s, 4 scenes, all five v3 components on screen (**the script `public/storyboard.json` is currently built from**, edge neural voice)
 - `script/auto-safety.md` — "Functional safety in brief", ~57s one-minute demo, 5 scenes
-- `script/sample.md` — "Why trusts shrank", 46s, almost all 13 v2 components (plus a minimal `script/sample_v1.md`)
+- `script/sample.md` — "Why trusts shrank", 46s, almost all 13 v2 components
 - `script/why-safety.md` — episode 04 "Why automotive functional safety", 6 scenes 57s, `series:` packaging + end card
-- `script/cmp-demo/` — v5.4 compare-lesson template example: episode 01 "LFP vs NMC", 8 scenes 49.41s (copied verbatim from `templates/compare-lesson/`)
-- `script/tpl-demo/` — episode 03 "The four ASIL levels", 42.86s (example of `templates/data-lesson/`)
 - `script/style-swatch.md` / `script/swatch-series.md` — style-pack trio / multi-cut swatch
+
+> Both show templates ship with example data (compare-lesson ep. 01 / data-lesson ep. 03) that passes `--check` as-is; the rendered examples were produced by copying `templates/<template>/` to `script/<column>/` and editing `vars.json`, so no second copy is stored in the repo (see [docs/TEMPLATES.md](docs/TEMPLATES.md)).
 
 After `npm install` you can reproduce or rewrite any of them for the next episode; the repo ships sample audio for v3-showcase (`public/audio/*`) —
 ⚠️ re-running TTS or compiling into `public/storyboard.json` overwrites it, so back it up or write to `out/` first.
@@ -100,7 +101,7 @@ node scripts/compile.mjs templates/compare-lesson/script.template.md out/_tpl2/s
 ```
 explainer-video/
 ├─ script/            sample & production scripts (DSL v2 Markdown; subdirs = template instances / swatches)
-├─ src/               Remotion project: 3 compositions, 18 components, theme / layout / camera / transitions
+├─ src/               Remotion project: 3 compositions, 18 components, theme / layout / camera / transitions; car3d/ = standalone three.js 3D cutaway entry
 ├─ scripts/           compile.mjs · render.mjs · film.mjs (one-command film) · bgm_synth.py / make_bgm.py (BGM beds) · build-catalog.mjs (style catalog) · audio / loudness / assets / style-learn / frame-QA scripts
 ├─ public/            storyboard.json, assets (images / clips / host / audio) + ASSETS.md licence register
 ├─ styles/            style packs (default / flat-vector / hand-drawn / learned-flat; each = style.json + STYLE.md + reference.jpg) + README

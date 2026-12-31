@@ -92,6 +92,7 @@ src/
 ├─ captions.ts               词 → 字幕块（按标点/15 字断句）+ 卡拉 OK 定位
 ├─ theme.tsx                 v5.3 主题：Theme 类型 / resolveTheme() 深合并 / ThemeProvider / useTheme / accentOf / glow / joinShadow
 ├─ layout.tsx / anim.ts      竖屏/方版缩放（portrait / square / narrow / k）、spring/easing 工具
+├─ car3d/                    3D 剖视 / 拆解独立入口（three.js + @remotion/three；CarCutaway3D = 新能源车底盘剖视拆解 15s：剖切 → 分总成拆解 → 2D 引线标注，不走 storyboard 流水线）
 ```
 
 `scripts/` 一览：
@@ -110,14 +111,14 @@ src/
 | `style_learn.py` | 拉片学风格：参考视频 → 抽帧统计 → `styles/<id>/style.json` 草案 + report.md（numpy + opencv，离线无 key） |
 | `make_hara_table.py` | 生成 v3 样例用的 HARA 评分表示意图（PIL → `public/images/hara-table.jpg`） |
 | `align.py` | WhisperX 词级对齐（可选，替换近似 words.json） |
-| `_check_timing.py` / `_contact_sheet.py` | 时间轴打印 / 抽帧拼图辅助 |
 
 ## 已知事项与取舍
 
 - **样例数据全部是示例**（脚本标题里已注明），不代表真实统计口径；`public/images/*` 与 `public/host/*` 是
   AI 生成的占位图，商用请替换为有版权的素材或自己拍的。每个素材的来源 / 授权 / 是否占位逐条登记在 **`public/ASSETS.md`**，发布前按「状态」列核对。
-- 仓库自带的样例 `words.json` 已是 edge-tts 的**真实词级时间戳**（WordBoundary，97 条）；`narration_prev.wav` 是上一版 SAPI 旁白备份；
-  离线兜底 `make_sample.py` 产出的才是按字数均分的近似时间戳。
+- 仓库自带的样例 `words.json` 已是 edge-tts 的**真实词级时间戳**（WordBoundary，97 条）；
+  离线兜底 `make_sample.py` 产出的才是按字数均分的近似时间戳。TTS 的中间件（`public/audio/_edge/`、`scene_*.wav`、
+  `narration_raw.wav`、`narration_prev.wav`、`_tts.ps1`）每次跑脚本时重建，不入库（见 `.gitignore`）。
 - `make_sample.py` 依赖 Windows SAPI 中文语音；非 Windows 请直接用 edge-tts 或自备音频。
 - 转场是自绘的（`src/transitions.ts`），没有用 `@remotion/transitions` 的 `TransitionSeries`——因为它会把相邻场景
   的 `<Sequence>` 首尾重叠、打乱"旁白绝对时间轴 = 场景 start"，而本流水线的 `in/out/on=词` 全都按旁白绝对秒数标注。

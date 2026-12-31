@@ -9,7 +9,7 @@
 | 素材清单 | `assets-checklist.md` | 换数据时要逐项过一遍的素材 / 授权 / 出片步骤 |
 
 配套示例：`data.json`（示例数据：ASIL 四个等级）、`vars.json`（栏目包装：`series / episode / tag`）。
-该示例已走通实渲（2026-12-24）：拷成 `script/tpl-demo/`（vars 改 03 期）→ edge 配音 42.79s → 成片 42.86s（1080p 16:9 / 9:16），`_source` 脚注已目检；成片见 `outputs/汽车功能安全03_ASIL的四个等级_*.mp4`。
+该示例已走通实渲（2026-12-24）：模板拷成一期（vars 改 03 期）→ edge 配音 42.79s → 成片 42.86s（1080p 16:9 / 9:16），`_source` 脚注已目检；成片见 `outputs/汽车功能安全03_ASIL的四个等级_*.mp4`。
 
 ## 模板语法（`scripts/compile.mjs` v5.1）
 
@@ -44,4 +44,4 @@ node scripts/render.mjs --comp ExplainerVideo16x9 --out out/<期>_16x9.mp4 --inc
 `items` 增删几条，`point1…pointN` 场景就自动增删几场——不用手改稿子里的场景结构。
 配音后可以把每个条目场里的 `KeywordStamp ... in=0.35` 换成 `on=<关键词>`，让印章卡在念到它的瞬间（改后同场 hit 的 `at=` 按 `in+0.23` 重算）。
 
-**动效音效**（2026-12-30 补，模板已内置 `%% sfx`）：open TitleCard `pop` 0.31；point 场转场 wipe `whoosh` 0.08 + KeywordStamp 落地 `hit` 0.58（in 0.35 + 0.23）；chart 场 zoom-through / 图表开画 `whoosh` 0.12 + 画完 `pop` 5.17（in 0.15 + drawFrames 150/30）；图表场口播短于 5.5s 时请调小 `drawFrames` 并同步改 `at=`。`script/tpl-demo/`（03 期实渲稿）同步补了同款 sfx，**已出的 03 期成片为补前版（无 sfx）**。音色默认指向合成三件 `audio/sfx/*.wav`；想换 CC0 实录音就把 `file=` 改成 `audio/sfx/lib/` 的对应文件（pop→`lib/pop.ogg`、whoosh→`lib/whoosh.ogg`、hit→`lib/hit.ogg`），注意 `lib/hit.ogg` 源文件 RMS 高 ~10 dB，`volume` 要跟着从 0.42 降（cmp-demo 实测：0.24 ≈ 比旧合成版峰高 +2.6 dB / RMS +4.0 dB，仍低于旁白；严格同档 ≈0.14；对照表见 `public/ASSETS.md` §1.1）。
+**动效音效**（2026-12-30 补，模板已内置 `%% sfx`）：open TitleCard `pop` 0.31；point 场转场 wipe `whoosh` 0.08 + KeywordStamp 落地 `hit` 0.58（in 0.35 + 0.23）；chart 场 zoom-through / 图表开画 `whoosh` 0.12 + 画完 `pop` 5.17（in 0.15 + drawFrames 150/30）；图表场口播短于 5.5s 时请调小 `drawFrames` 并同步改 `at=`。`templates/data-lesson/script.template.md` 已内置同款 sfx，**已出的 03 期成片为补前版（无 sfx）**。音色默认指向合成三件 `audio/sfx/*.wav`；想换 CC0 实录音就把 `file=` 改成 `audio/sfx/lib/` 的对应文件（pop→`lib/pop.ogg`、whoosh→`lib/whoosh.ogg`、hit→`lib/hit.ogg`），注意 `lib/hit.ogg` 源文件 RMS 高 ~10 dB，`volume` 要跟着从 0.42 降（cmp-demo 实测：0.24 ≈ 比旧合成版峰高 +2.6 dB / RMS +4.0 dB，仍低于旁白；严格同档 ≈0.14；对照表见 `public/ASSETS.md` §1.1）。
